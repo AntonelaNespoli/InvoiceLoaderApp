@@ -11,7 +11,7 @@ export class WeatherService {
 
   constructor(private httpClient: HttpClient) {
     //load the urls for api
-    this.apiKey = '699346696374b32fe811c20a030e5717'
+    this.apiKey = ''
     this.URIcurrent = `https://api.openweathermap.org/data/2.5/weather?appid=${this.apiKey}`;
     this.URIforecast = `https://api.openweathermap.org/data/2.5/forecast?appid=${this.apiKey}`;
   }
