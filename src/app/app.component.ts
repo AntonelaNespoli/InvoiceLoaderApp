@@ -35,7 +35,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.getWeather();
+    if (this.weatherService.apiKey) this.getWeather();
   }
 
   //get current weather and the extended forecast, then load data in the view
