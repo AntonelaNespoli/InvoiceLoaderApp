@@ -1,0 +1,185 @@
+<div class="stack">
+  <div class="row">
+    <h1>{{title()}}</h1>
+    @if(path==='contacts'){<button
+      class="primary push"
+      (click)="w.open({type:'contact'})"
+    >
+      + {{t('Contacto','Contact')}}</button
+    >} @else if(param('batch')||param('mode')){<button
+      class="push"
+      (click)="clear()"
+    >
+      {{t('Todas las facturas','All invoices')}}</button
+    >} @else{<button
+      class="primary push"
+      (click)="w.open({type:'edit',kind:kind||'sale',single:true})"
+    >
+      {{t('Nueva factura','New invoice')}}
+    </button>
+    @if(history()){<button (click)="newBatch()">
+      {{t('Nuevo lote','New batch')}}</button
+    >}}
+  </div>
+  @if(history()&&drafts().length){
+  <div class="row">
+    <b>{{t('Borradores','Drafts')}}</b>@for(b of drafts();track b.id){<button
+      (click)="w.open({type:'edit',batch:b,kind:b.kind})"
+    >
+      {{b.title}} ({{b.lines.length}})</button
+    >}
+  </div>
+  } @if(moves()){
+  <p>{{param('start')}} → {{param('end')}}</p>
+  @for(m of movements();track m.id){@for(a of all();track
+  a.id){@if(a.id===m.line){<button class="line" (click)="open(a)">
+    <b>{{a.name}}</b><span>{{s.kind(a.kind)}}</span
+    ><span>{{s.date(m.date)}}</span><span>{{money(m.amount)}}</span></button
+  >}}}@empty{
+  <p>{{t('Sin movimientos','No transactions')}}</p>
+  } }@else{
+  <div class="row tools">
+    <label
+      >{{t('Buscar','Search')}}<input
+        type="search"
+        [ngModel]="param('q')"
+        (ngModelChange)="update('q',$event)"
+    /></label>
+    @if(path!=='contacts'){ @if(!kind){<label
+      >{{t('Operación','Type')}}<select
+        [ngModel]="param('kind')"
+        (ngModelChange)="update('kind',$event)"
+      >
+        <option value="">—</option>
+        <option value="sale">{{s.kind('sale')}}</option>
+        <option value="purchase">{{s.kind('purchase')}}</option>
+      </select></label
+    >}
+    <label
+      >{{t('Estado','Status')}}<select
+        [ngModel]="param('status')"
+        (ngModelChange)="update('status',$event)"
+      >
+        <option value="">—</option>
+        <option value="open">{{t('Pendiente','Open')}}</option>
+        <option value="partial">{{t('Parcial','Partial')}}</option>
+        <option value="late">{{t('Vencida','Overdue')}}</option>
+        <option value="paid">{{t('Saldada','Settled')}}</option>
+      </select></label
+    >
+    <label
+      >{{t('Orden','Order')}}<select
+        [ngModel]="param('sort')"
+        (ngModelChange)="update('sort',$event)"
+      >
+        <option value="">{{t('Vencimiento','Due')}}</option>
+        <option value="issued">{{t('Emisión','Issued')}}</option>
+        <option value="amount">Total ↓</option>
+        <option value="balance">{{t('Saldo','Balance')}} ↓</option>
+      </select></label
+    >}
+  </div>
+  @if(path==='contacts'){
+  <div class="grid">
+    @for(c of s.db().contacts;track c.id){@if(matches(c.name+' '+c.id)){<button
+      (click)="w.open({type:'contact',contact:c})"
+    >
+      <img src="4.svg" alt="" />{{c.name}} · {{c.id}} {{c.archived?'×':''}}</button
+    >}}
+  </div>
+  }@else{
+  <details [open]="!!param('start')||!!param('end')">
+    <summary>{{kind?t('Vencimiento','Due'):t('Emisión','Issued')}}</summary>
+    <div class="fields">
+      <label
+        >{{t('Desde','From')}}<input
+          type="date"
+          [ngModel]="param('start')"
+          (ngModelChange)="update('start',$event)" /></label
+      ><label
+        >{{t('Hasta','Through')}}<input
+          type="date"
+          [ngModel]="param('end')"
+          (ngModelChange)="update('end',$event)"
+      /></label>
+    </div>
+  </details>
+  <div class="row">
+    <button (click)="clear()">{{t('Limpiar','Clear')}}</button>
+    <button (click)="choose(!selected().size)">
+      {{selected().size?t('Desmarcar','Deselect'):t('Seleccionar todo','Select
+      all')}} ({{selected().size||groups().length}})
+    </button>
+    <button class="push" (click)="report.set(!report())">Excel ↓</button>
+  </div>
+  @if(report()){
+  <div class="paper stack">
+    @if(exporting()){<button (click)="stop()">{{t('Cancelar','Cancel')}}</button
+    >} @else{@for(o of options();track o.name){<button
+      [class.primary]="selected().size?$first:$index===1"
+      [disabled]="!o.rows.length"
+      (click)="download($index)"
+    >
+      {{o.name}} · @if(history()){ {{o.count}} {{t('lotes','batches')}} / }
+      {{o.rows.length}} {{t('facturas','invoices')}}</button
+    >}}
+  </div>
+  }
+  <small aria-live="polite">{{notice()}}</small>
+  <div class="list">
+    <div class="item">
+      <input
+        type="checkbox"
+        [attr.aria-label]="t('Marcar página','Select page')"
+        [checked]="allPage()"
+        (change)="toggle()"
+      />
+      <div class="line head">
+        <span>{{history()?t('Lote','Batch'):t('Contacto','Contact')}}</span
+        ><span>{{t('Operación','Type')}}</span
+        ><span>{{history()?t('Facturas','Invoices'):t('Estado','Status')}}</span
+        ><span>{{kind?t('Saldo','Balance'):'Total'}}</span>
+      </div>
+    </div>
+    @for(g of visible();track g.id){@let a=g.a;
+    <div class="item">
+      <input
+        type="checkbox"
+        [attr.aria-label]="a.title+' '+a.number"
+        [checked]="selected().has(g.id)"
+        (change)="toggle(g.id)"
+      />
+      <button class="line" (click)="open(a)">
+        <b
+          >{{history()?a.title:a.name}}<br /><small
+            >{{history()?a.name:a.point+'-'+a.number}}</small
+          ></b
+        ><span [class]="a.kind">{{s.kind(a.kind)}}</span>
+        <span
+          >{{history()?g.rows.length:s.status(a)}}
+          @if(!history()&&a.paid&&a.balance){· {{t('Parcial','Partial')}}
+          }</span
+        ><span>{{money(g.sum)}}</span>
+      </button>
+    </div>
+    }@empty{
+    <p class="paper">{{t('Sin resultados','No results')}}</p>
+    }
+  </div>
+  <div class="row">
+    <b>{{groups().length}} · {{money(sum(filtered()))}}</b
+    ><button
+      class="push"
+      [disabled]="page()===1"
+      (click)="update('page',page()-1)"
+    >
+      ←</button
+    >{{page()}}<button
+      [disabled]="page()*8>=groups().length"
+      (click)="update('page',page()+1)"
+    >
+      →
+    </button>
+  </div>
+  } }
+</div>
