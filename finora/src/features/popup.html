@@ -1,174 +1,263 @@
-@let st=state();
+@let st = state();
 <dialog
   #dialog
   class="win"
-  [class.large]="st.type==='edit'"
+  [class.large]="st.type === 'edit'"
   aria-labelledby="caption"
-  (cancel)="$event.preventDefault();close()"
+  (cancel)="$event.preventDefault(); close()"
 >
   <div class="title" id="caption">
-    <img [src]="st.type==='help'?'tique.svg':'1.svg'" width="23" alt="" />
-    {{st.type==='help'?'Tique.exe':st.type==='detail'?st.row.name:st.type==='contact'?t('Contacto','Contact'):st.type==='edit'?t('Facturas','Invoices'):'Finora'}}
+    <img [src]="st.type === 'help' ? 'tique.svg' : '1.svg'" width="23" alt="" />
+    {{
+      st.type === 'help'
+        ? 'Tique.exe'
+        : st.type === 'detail'
+          ? st.row.name
+          : st.type === 'contact'
+            ? t('Contacto', 'Contact')
+            : st.type === 'edit'
+              ? t('Facturas', 'Invoices')
+              : 'Finora'
+    }}
     <button
       class="push"
-      [attr.aria-label]="t('Cerrar','Close')"
+      [attr.aria-label]="t('Cerrar', 'Close')"
       (click)="close()"
     >
       ×
     </button>
   </div>
   <div class="content">
-    @switch(st.type){ @case('help'){
-    <div class="buddy"><img src="tique.svg" width="112" alt="" /></div>
-    <div class="talk" aria-live="polite">
-      {{question===-1?t('¡Hola! Soy Tique. ¿Qué querés saber?','Hi! I’m Tique.
-      How can I help?'):answers()[question]}}
-    </div>
-    <div class="menu">
-      @for(q of questions();track q){<button
-        [class.on]="question===$index"
-        (click)="question=$index"
-      >
-        {{q}}</button
-      >}
-    </div>
-    } @case('space'){
-    <p>
-      {{t('Usá solo datos ficticios. Los registros quedan en este navegador y se
-      pierden al borrar sus datos.','Use sample data only. Records are stored in
-      this browser and lost when cleared.')}}
-    </p>
-    <button (click)="switchSpace()">
-      {{s.space()==='demo'?t('Abrir espacio personal','Open personal
-      workspace'):t('Volver a la demo','Return to demo')}}
-    </button>
-    } @case('theme'){
-    <h2>{{t('Apariencia','Appearance')}}</h2>
-    @for(item of ['light','dark','system'];track item){<button
-      [class.on]="s.theme()===item"
-      (click)="s.theme.set(item);close()"
-    >
-      {{t(['Claro','Oscuro','Sistema'],['Light','Dark','System'])[$index]}}</button
-    >} } @case('reset'){
-    <p>
-      {{t('Se reemplazarán los datos de ejemplo. Tu espacio personal se
-      conserva.','Replace sample data? Your personal workspace stays
-      untouched.')}}
-    </p>
-    <button (click)="submit({op:'reset'})">
-      {{t('Restablecer demo','Reset demo')}}
-    </button>
-    } @case('contact'){
-    <form class="stack" (ngSubmit)="contact(!!st.contact)">
-      <label
-        >{{t('Código','Code')}}<input
-          name="id"
-          [(ngModel)]="who.id"
-          [readonly]="!!st.contact"
-          maxlength="20"
-          required
-      /></label>
-      <label
-        >{{t('Nombre','Name')}}<input
-          name="name"
-          [(ngModel)]="who.name"
-          required
-          maxlength="64"
-      /></label>
-      <label
-        >Rol<select name="role" [(ngModel)]="who.role">
-          <option value="sale">{{t('Cliente','Customer')}}</option>
-          <option value="purchase">{{t('Proveedor','Supplier')}}</option>
-          <option value="both">{{t('Ambos','Both')}}</option>
-        </select></label
-      >
-      <label
-        >Email<input type="email" name="email" [(ngModel)]="who.email"
-      /></label>
-      <label
-        >{{t('Notas','Notes')}}<input name="notes" [(ngModel)]="who.notes"
-      /></label>
-      @if(st.contact){ @for(k of ['sale','purchase'];track k){
-      <div class="paper">
-        {{k==='sale'?t('Por cobrar','Receivables'):t('Por pagar','Payables')}}
-        @for(a of s.rows();track a.id){@if(a.contact===who.id&&a.kind===k){
-        <p>{{a.point}}-{{a.number}} · {{money(a.balance)}}</p>
-        }}
-      </div>
+    @switch (st.type) {
+      @case ('help') {
+        <div class="buddy"><img src="tique.svg" width="112" alt="" /></div>
+        <div class="talk" aria-live="polite">
+          {{
+            question === -1
+              ? t(
+                  '¡Hola! Soy Tique. ¿Qué querés saber?',
+                  'Hi! I’m Tique.
+      How can I help?'
+                )
+              : answers()[question]
+          }}
+        </div>
+        <div class="menu">
+          @for (q of questions(); track q) {
+            <button
+              [class.on]="question === $index"
+              (click)="question = $index"
+            >
+              {{ q }}
+            </button>
+          }
+        </div>
       }
-      <label
-        ><input type="checkbox" name="archived" [(ngModel)]="who.archived" />
-        {{t('Archivado','Archived')}}</label
-      >}
-      <button class="primary" [disabled]="s.busy()">
-        {{t('Guardar','Save')}}
-      </button>
-    </form>
-    } @case('edit'){<fin-editor [state]="st" (done)="close()" />}
-    @case('detail'){ @let a=st.row;
-    <div class="paper stack">
-      <b>{{s.kind(a.kind)}} · {{a.point}}-{{a.number}}</b>
-      <small>{{s.date(a.issued)}} → {{s.date(a.due)}} · {{s.status(a)}}</small>
-      <div>
-        {{t('Neto','Net')}} {{money(a.net)}} + {{a.rate/100}}% =
-        {{money(total(a))}}
-      </div>
-      <b>{{t('Saldo','Balance')}} {{money(a.balance)}}</b>
-    </div>
-    @for(m of s.db().moves;track m.id){@if(m.line===a.id){
-    <div class="row">
-      {{s.date(m.date)}} · {{money(m.amount)}} {{m.reference}} @if(m.reason){<s
-        >{{t('Anulado','Voided')}} · {{m.reason}}</s
-      >}@else{<button class="push" (click)="voidId=m.id">
-        {{t('Anular','Void')}}</button
-      >}
-    </div>
-    @if(voidId===m.id){<label
-      >{{t('Motivo','Reason')}}<input [(ngModel)]="reason"
-    /></label>
-    <button
-      [disabled]="!reason.trim()"
-      (click)="submit({op:'void',id:m.id,reason})"
-    >
-      {{t('Confirmar anulación','Confirm reversal')}}</button
-    >} }} @if(a.balance&&!voidId){
-    <form class="stack" (ngSubmit)="pay()">
-      <label
-        >{{t('Importe','Amount')}} (ARS)<input
-          name="amount"
-          inputmode="decimal"
-          [(ngModel)]="amount"
-          [readonly]="review"
-          required
-      /></label>
-      <label
-        >{{t('Fecha','Date')}}<input
-          type="date"
-          name="date"
-          [min]="a.issued"
-          [max]="s.day()"
-          [(ngModel)]="date"
-          [readonly]="review"
-          required
-      /></label>
-      <label
-        >{{t('Referencia','Reference')}}<input
-          name="ref"
-          [(ngModel)]="ref"
-          [readonly]="review"
-      /></label>
-      @if(review){<b
-        >{{t('Nuevo saldo','New balance')}} {{money(a.balance-number())}}</b
-      ><button type="button" (click)="review=false">
-        {{t('Corregir','Edit')}}</button
-      >}
-      <button class="primary" [disabled]="s.busy()">
-        {{review?t('Confirmar','Confirm'):a.kind==='sale'?t('Registrar
-        cobro','Record receipt'):t('Registrar pago','Record payment')}}
-      </button>
-    </form>
-    } } } @if(s.error()){
-    <p role="alert" class="error">{{s.message(s.error())}}</p>
+      @case ('space') {
+        <p>
+          {{
+            t(
+              'Usá solo datos ficticios. Los registros quedan en este navegador y se
+      pierden al borrar sus datos.',
+              'Use sample data only. Records are stored in
+      this browser and lost when cleared.'
+            )
+          }}
+        </p>
+        <button (click)="switchSpace()">
+          {{
+            s.space() === 'demo'
+              ? t(
+                  'Abrir espacio personal',
+                  'Open personal
+      workspace'
+                )
+              : t('Volver a la demo', 'Return to demo')
+          }}
+        </button>
+      }
+      @case ('theme') {
+        <h2>{{ t('Apariencia', 'Appearance') }}</h2>
+        @for (item of ['light', 'dark', 'system']; track item) {
+          <button
+            [class.on]="s.theme() === item"
+            (click)="s.theme.set(item); close()"
+          >
+            {{
+              t(['Claro', 'Oscuro', 'Sistema'], ['Light', 'Dark', 'System'])[
+                $index
+              ]
+            }}
+          </button>
+        }
+      }
+      @case ('reset') {
+        <p>
+          {{
+            t(
+              'Se reemplazarán los datos de ejemplo. Tu espacio personal se
+      conserva.',
+              'Replace sample data? Your personal workspace stays
+      untouched.'
+            )
+          }}
+        </p>
+        <button (click)="submit({ op: 'reset' })">
+          {{ t('Restablecer demo', 'Reset demo') }}
+        </button>
+      }
+      @case ('contact') {
+        <form class="stack" (ngSubmit)="contact(!!st.contact)">
+          <label
+            >{{ t('Código', 'Code')
+            }}<input
+              name="id"
+              [(ngModel)]="who.id"
+              [readonly]="!!st.contact"
+              maxlength="20"
+              required
+          /></label>
+          <label
+            >{{ t('Nombre', 'Name')
+            }}<input name="name" [(ngModel)]="who.name" required maxlength="64"
+          /></label>
+          <label
+            >Rol<select name="role" [(ngModel)]="who.role">
+              <option value="sale">{{ t('Cliente', 'Customer') }}</option>
+              <option value="purchase">{{ t('Proveedor', 'Supplier') }}</option>
+              <option value="both">{{ t('Ambos', 'Both') }}</option>
+            </select></label
+          >
+          <label
+            >Email<input type="email" name="email" [(ngModel)]="who.email"
+          /></label>
+          <label
+            >{{ t('Notas', 'Notes')
+            }}<input name="notes" [(ngModel)]="who.notes"
+          /></label>
+          @if (st.contact) {
+            @for (k of ['sale', 'purchase']; track k) {
+              <div class="paper">
+                {{
+                  k === 'sale'
+                    ? t('Por cobrar', 'Receivables')
+                    : t('Por pagar', 'Payables')
+                }}
+                @for (a of s.rows(); track a.id) {
+                  @if (a.contact === who.id && a.kind === k) {
+                    <p>{{ a.point }}-{{ a.number }} · {{ money(a.balance) }}</p>
+                  }
+                }
+              </div>
+            }
+            <label
+              ><input
+                type="checkbox"
+                name="archived"
+                [(ngModel)]="who.archived"
+              />
+              {{ t('Archivado', 'Archived') }}</label
+            >
+          }
+          <button class="primary" [disabled]="s.busy()">
+            {{ t('Guardar', 'Save') }}
+          </button>
+        </form>
+      }
+      @case ('edit') {
+        <fin-editor [state]="st" (done)="close()" />
+      }
+      @case ('detail') {
+        @let a = st.row;
+        <div class="paper stack">
+          <b>{{ s.kind(a.kind) }} · {{ a.point }}-{{ a.number }}</b>
+          <small
+            >{{ s.date(a.issued) }} → {{ s.date(a.due) }} ·
+            {{ s.status(a) }}</small
+          >
+          <div>
+            {{ t('Neto', 'Net') }} {{ money(a.net) }} + {{ a.rate / 100 }}% =
+            {{ money(total(a)) }}
+          </div>
+          <b>{{ t('Saldo', 'Balance') }} {{ money(a.balance) }}</b>
+        </div>
+        @for (m of s.db().moves; track m.id) {
+          @if (m.line === a.id) {
+            <div class="row">
+              {{ s.date(m.date) }} · {{ money(m.amount) }} {{ m.reference }}
+              @if (m.reason) {
+                <s>{{ t('Anulado', 'Voided') }} · {{ m.reason }}</s>
+              } @else {
+                <button class="push" (click)="voidId = m.id">
+                  {{ t('Anular', 'Void') }}
+                </button>
+              }
+            </div>
+            @if (voidId === m.id) {
+              <label
+                >{{ t('Motivo', 'Reason') }}<input [(ngModel)]="reason"
+              /></label>
+              <button
+                [disabled]="!reason.trim()"
+                (click)="submit({ op: 'void', id: m.id, reason })"
+              >
+                {{ t('Confirmar anulación', 'Confirm reversal') }}
+              </button>
+            }
+          }
+        }
+        @if (a.balance && !voidId) {
+          <form class="stack" (ngSubmit)="pay()">
+            <label
+              >{{ t('Importe', 'Amount') }} (ARS)<input
+                name="amount"
+                inputmode="decimal"
+                [(ngModel)]="amount"
+                [readonly]="review"
+                required
+            /></label>
+            <label
+              >{{ t('Fecha', 'Date')
+              }}<input
+                type="date"
+                name="date"
+                [min]="a.issued"
+                [max]="s.day()"
+                [(ngModel)]="date"
+                [readonly]="review"
+                required
+            /></label>
+            <label
+              >{{ t('Referencia', 'Reference')
+              }}<input name="ref" [(ngModel)]="ref" [readonly]="review"
+            /></label>
+            @if (review) {
+              <b
+                >{{ t('Nuevo saldo', 'New balance') }}
+                {{ money(a.balance - number()) }}</b
+              ><button type="button" (click)="review = false">
+                {{ t('Corregir', 'Edit') }}
+              </button>
+            }
+            <button class="primary" [disabled]="s.busy()">
+              {{
+                review
+                  ? t('Confirmar', 'Confirm')
+                  : a.kind === 'sale'
+                    ? t(
+                        'Registrar
+        cobro',
+                        'Record receipt'
+                      )
+                    : t('Registrar pago', 'Record payment')
+              }}
+            </button>
+          </form>
+        }
+      }
+    }
+    @if (s.error()) {
+      <p role="alert" class="error">{{ s.message(s.error()) }}</p>
     }
   </div>
 </dialog>
