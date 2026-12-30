@@ -122,7 +122,6 @@ export async function start() {
   if (!navigator.serviceWorker) throw Error('worker');
   await worker.start({
     quiet: true,
-    onUnhandledRequest: 'bypass',
     serviceWorker: {
       url: new URL('mockServiceWorker.js', document.baseURI).href,
       options: { scope: new URL('.', document.baseURI).href },

@@ -1,0 +1,534 @@
+#finora95 {
+  font:
+    14px/1.35 Tahoma,
+    Arial,
+    sans-serif;
+  color: #16192b;
+  background: #087f82;
+  --face: #d4d4ce;
+  --hi: white;
+  --lo: #858689;
+  --ink: #16192b;
+  --paper: #fff;
+  --dim: #515469;
+  --blue: #101187;
+  --mint: #007668;
+  --red: #ac303d;
+  --tint: #eeeff8;
+  --edge:
+    inset 1px 1px var(--hi), inset -1px -1px #11152b, inset 2px 2px var(--hi),
+    inset -2px -2px var(--lo);
+  --sink:
+    inset 1px 1px #343448, inset -1px -1px var(--hi), inset 2px 2px var(--lo);
+  padding: 18px 2% 0;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  color-scheme: light;
+}
+#finora95.night {
+  --face: #37394a;
+  --hi: #73788d;
+  --lo: #1b1c28;
+  --ink: #f1f2ff;
+  --paper: #202231;
+  --tint: #303249;
+  --dim: #c2c6dc;
+  --mint: #5de4bb;
+  --red: #ff959c;
+  --blue: #3534aa;
+  background: #102e39;
+  color-scheme: dark;
+}
+#finora95 * {
+  box-sizing: border-box;
+}
+#finora95 :is(button, input, select) {
+  font: inherit;
+  color: var(--ink);
+  background: var(--face);
+  box-shadow: var(--edge);
+  border: 0;
+  border-radius: 0;
+  padding: 8px 12px;
+  min-width: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#finora95 button:hover {
+  filter: brightness(1.06);
+  text-decoration: underline;
+}
+#finora95 button:is(:active, .on) {
+  box-shadow: var(--sink);
+  background: var(--tint);
+}
+#finora95 :focus-visible {
+  outline: 2px dotted currentColor;
+  outline-offset: -4px;
+}
+#finora95 :is(input, select) {
+  background: var(--paper);
+  box-shadow: var(--sink);
+  width: 100%;
+  margin-top: 4px;
+  cursor: auto;
+}
+#finora95 .desk {
+  max-width: 1100px;
+  margin: auto;
+  color: var(--ink);
+  container-type: inline-size;
+}
+#finora95 .win {
+  background: var(--face);
+  box-shadow:
+    var(--edge),
+    4px 5px #0005;
+  padding: 4px;
+}
+#finora95 .title {
+  background: linear-gradient(95deg, #06077b, #174dbd 70%, #318ac6);
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 4px 5px 4px 8px;
+  gap: 8px;
+  font-weight: bold;
+  min-height: 32px;
+}
+#finora95 .title button {
+  padding: 0;
+  width: 31px;
+  height: 26px;
+  font: bold 15px Arial;
+}
+#finora95 .push {
+  margin-left: auto;
+}
+#finora95 .row,
+#finora95 nav,
+#finora95 footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#finora95 nav {
+  gap: 2px;
+  padding: 5px 3px;
+  border-bottom: 1px solid var(--lo);
+  box-shadow: 0 1px var(--hi);
+}
+#finora95 nav button {
+  flex-direction: column;
+  box-shadow: none;
+  padding: 6px 10px;
+  font-size: 13px;
+  gap: 3px;
+  flex: 1;
+  white-space: nowrap;
+}
+#finora95 nav button:last-child {
+  border-left: 1px solid var(--lo);
+}
+#finora95 svg {
+  flex: none;
+  display: block;
+}
+#finora95 main {
+  padding: 14px 16px 12px;
+}
+#finora95 h1,
+#finora95 h2,
+#finora95 p {
+  margin: 0;
+  color: inherit;
+  line-height: 1.25;
+}
+#finora95 h1 {
+  font:
+    bold 24px Tahoma,
+    Arial;
+  letter-spacing: -0.7px;
+}
+#finora95 h2 {
+  font:
+    bold 15px Tahoma,
+    Arial;
+}
+#finora95 .primary {
+  background: var(--blue);
+  color: white;
+  font-weight: bold;
+  padding: 10px 16px;
+}
+#finora95 .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+#finora95 .paper,
+#finora95 .metrics button {
+  background: var(--paper);
+  box-shadow: var(--sink);
+  padding: 14px;
+}
+#finora95 .metrics button {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#finora95 .amount {
+  font:
+    bold clamp(18px, 3cqw, 29px) "Courier New",
+    monospace;
+  letter-spacing: -1.3px;
+  display: block;
+  margin: 5px 0;
+}
+#finora95 small {
+  font:
+    12px Tahoma,
+    Arial;
+  color: var(--dim);
+}
+#finora95 .split {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+#finora95 .sub {
+  padding: 3px;
+  box-shadow: var(--edge);
+  min-width: 0;
+}
+#finora95 .sub .title {
+  font-size: 13px;
+  min-height: 27px;
+}
+#finora95 .buddy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(#ffffff55 1px, transparent 1px) 0 0/6px 6px,
+    #128e90;
+  min-height: 103px;
+  box-shadow: var(--sink);
+  position: relative;
+}
+#finora95 .buddy:before,
+#finora95 .buddy:after {
+  content: "✦  ·";
+  color: #fff79c;
+  font-size: 24px;
+  margin: 10px;
+}
+#finora95 .buddy:after {
+  transform: rotate(180deg);
+}
+#finora95 .talk {
+  padding: 10px 12px;
+  background: light-dark(#fffbd3, #48412a);
+  font-size: 14px;
+  line-height: 1.45;
+}
+#finora95 .list {
+  background: var(--paper);
+  box-shadow: var(--sink);
+  padding: 2px;
+  margin-top: 9px;
+}
+#finora95 .link {
+  background: none;
+  box-shadow: none;
+  text-decoration: underline;
+  padding: 4px;
+}
+#finora95 footer {
+  padding: 4px;
+  gap: 4px;
+}
+#finora95 footer span {
+  box-shadow: var(--sink);
+  padding: 5px 9px;
+  font-size: 12px;
+}
+#finora95 .task {
+  background: var(--face);
+  padding: 5px;
+  margin: 18px 0 0;
+  box-shadow: inset 0 2px var(--hi);
+  gap: 4px;
+}
+#finora95 .task button {
+  padding: 6px 10px;
+}
+#finora95 .popup {
+  width: 390px;
+  max-width: 100%;
+}
+#finora95 .content {
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+#finora95 .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#finora95 label {
+  min-width: 0;
+}
+#finora95 .error {
+  color: var(--red);
+}
+#finora95 .menu {
+  display: grid;
+  gap: 5px;
+}
+#finora95 .menu button {
+  justify-content: flex-start;
+}
+#finora95 .mobile,
+#finora95 .mini {
+  display: none;
+}
+@container (max-width:690px) {
+  #finora95 main {
+    padding: 12px 7px;
+  }
+  #finora95 .wide,
+  #finora95 nav button:last-child {
+    display: none;
+  }
+  #finora95 .mobile {
+    display: inline;
+  }
+  #finora95 nav button {
+    padding: 6px 0;
+    font-size: 11px;
+  }
+  #finora95 .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin: 10px 0;
+  }
+  #finora95 .metrics button {
+    padding: 10px;
+    font-size: 12px;
+  }
+  #finora95 .metrics button:last-child {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #finora95 .split {
+    grid-template-columns: 1fr;
+  }
+  #finora95 .side {
+    display: none;
+  }
+  #finora95 .mini {
+    display: flex;
+  }
+  #finora95 .mini button {
+    padding: 6px;
+  }
+  #finora95 .task button {
+    padding: 7px;
+    min-height: 42px;
+  }
+  #finora95 h1 {
+    font-size: 19px;
+  }
+  #finora95 .primary {
+    font-size: 13px;
+    padding: 10px;
+  }
+  #finora95 .task {
+    margin-top: 8px;
+  }
+  #finora95 .title button {
+    width: 32px;
+    height: 30px;
+  }
+  #finora95 :is(input, select) {
+    font-size: 16px;
+  }
+}
+body {
+  margin: 0;
+  background: #087f82;
+}
+#finora95 {
+  min-height: 100dvh;
+  &.night {
+    background: #102e39;
+  }
+  .desk {
+    max-width: 1080px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.62;
+  }
+  button.primary:active {
+    color: var(--ink);
+  }
+  nav button:hover {
+    background: var(--tint);
+  }
+  img {
+    image-rendering: pixelated;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+  .task {
+    margin-bottom: 10px;
+  }
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-height: 92dvh;
+    width: 460px;
+    max-width: 96%;
+    border: none;
+    color: var(--ink);
+    overflow: auto;
+    &::backdrop {
+      background: #06143199;
+    }
+    &.large {
+      width: 720px;
+    }
+  }
+  dialog .title {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--blue);
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--lo);
+    margin: 9px 0;
+  }
+  .stack {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  .paper {
+    overflow-wrap: anywhere;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 8px;
+  }
+  .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) 1fr 1fr 1fr;
+    gap: 6px;
+    text-align: left;
+    padding: 10px;
+    width: 100%;
+    box-shadow: none;
+    background: var(--paper);
+    border-bottom: 1px solid var(--face);
+    overflow-wrap: anywhere;
+    &:hover {
+      background: var(--tint);
+    }
+    &.head {
+      background: var(--face);
+      box-shadow: var(--edge);
+      font-weight: bold;
+      font-size: 12px;
+    }
+    span:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  .sale {
+    color: var(--mint);
+  }
+  .purchase {
+    color: var(--red);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 6px;
+  }
+  .task button {
+    min-height: 40px;
+  }
+  .title button {
+    width: auto;
+    min-width: 36px;
+    font-size: 14px;
+  }
+  .app-error {
+    background: var(--paper);
+    color: var(--red);
+    padding: 12px;
+  }
+  .tools > * {
+    flex: 1 1 140px;
+  }
+  @container (max-width:690px) {
+    .line {
+      grid-template-columns: 1fr 1fr;
+      font-size: 13px;
+      span:nth-child(3) {
+        grid-area: 2/1;
+      }
+      span:nth-child(2) {
+        text-align: right;
+      }
+      &.head {
+        display: none;
+      }
+    }
+    nav button {
+      font-size: clamp(10px, 3cqw, 13px);
+      min-width: 0;
+      white-space: normal;
+    }
+    nav {
+      flex-wrap: nowrap;
+    }
+    .metrics button:last-child {
+      flex-wrap: wrap;
+    }
+    .fields {
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+  }
+}

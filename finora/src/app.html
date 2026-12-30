@@ -1,0 +1,76 @@
+<div id="finora95" [class.night]="s.dark()">
+  <div class="desk">
+    <div class="win">
+      <div class="title">
+        <img src="0.svg" width="22" alt="" />Finora
+        <span class="wide"
+          >— {{t('Gestión financiera','Finance manager')}}</span
+        >
+        <button
+          class="push"
+          aria-label="ES / EN"
+          (click)="s.lang.set(t('en','es'))"
+        >
+          {{t('ES','EN')}}
+        </button>
+        <button
+          (click)="w.open({type:'theme'})"
+          [attr.aria-label]="t('Tema','Theme')"
+        >
+          {{s.dark()?'☀':'☾'}}
+        </button>
+        <button
+          (click)="navigate('help')"
+          [attr.aria-label]="t('Ayuda','Help')"
+        >
+          ?
+        </button>
+      </div>
+      @if(s.ready()){
+      <nav>
+        @for(p of paths;track p){<button
+          [class.on]="router.url.split('?')[0]==='/'+p"
+          (click)="navigate(p)"
+        >
+          <img [src]="$index+'.svg'" alt="" />{{p|transloco}}</button
+        >}
+      </nav>
+      } @if(s.error()){
+      <div class="app-error" role="alert">
+        {{s.message(s.error())}}
+        <button (click)="reload()">{{t('Recargar','Reload')}}</button>
+      </div>
+      } @if(s.ready()){
+      <main><router-outlet /></main>
+      }@else if(!s.error()){
+      <main>{{t('Abriendo Finora…','Opening Finora…')}}</main>
+      }
+      <footer>
+        <span style="flex: 1"
+          >● {{s.space()==='demo'?t('Datos de ejemplo','Demo data'):t('Espacio
+          personal','Personal workspace')}}</span
+        ><span>ARS</span><span class="wide">{{s.date(s.day())}}</span>
+      </footer>
+    </div>
+    @if(s.ready()){
+    <div class="task row">
+      <button (click)="navigate('home')">
+        <img src="0.svg" alt="" /><b>Finora</b>
+      </button>
+      <button (click)="navigate('help')">
+        <img src="tique.svg" width="26" alt="" />Tique
+      </button>
+      <button class="push" (click)="w.open({type:'space'})">
+        {{t('Espacio','Workspace')}}
+      </button>
+      @if(s.space()==='demo'){<button
+        (click)="w.open({type:'reset'})"
+        [attr.aria-label]="t('Restablecer','Reset')"
+      >
+        ↻</button
+      >}
+    </div>
+    }
+  </div>
+  @if(w.current();as state){<fin-popup [state]="state" />}
+</div>
