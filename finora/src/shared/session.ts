@@ -1,3 +1,4 @@
+import { preference } from './preferences';
 import { Injectable, computed, signal } from '@angular/core';
 import {
   accounts,
@@ -16,11 +17,10 @@ export class Session {
   rows = computed(() => accounts(this.db()));
   day = signal(today());
   lang = signal(
-    localStorage.getItem('finora.lang') ||
-      (navigator.language.startsWith('en') ? 'en' : 'es'),
+    preference('lang') || (navigator.language.startsWith('en') ? 'en' : 'es'),
   );
-  theme = signal(localStorage.getItem('finora.theme') || 'system');
-  space = signal(sessionStorage.getItem('finora.space') || 'demo');
+  theme = signal(preference('theme') || 'system');
+  space = signal(preference('space') || 'demo');
   media = matchMedia('(prefers-color-scheme:dark)');
   system = signal(this.media.matches);
   dark = computed(() =>
@@ -30,7 +30,8 @@ export class Session {
   error = signal('');
   ready = signal(false);
   channel = new BroadcastChannel('finora-changes');
-  t = <T extends string | string[]>(es: T, en: T) => (this.lang() === 'es' ? es : en);
+  t = <T extends string | string[]>(es: T, en: T) =>
+    this.lang() === 'es' ? es : en;
   money = (value: number) =>
     ' $ ' +
     (value / 100).toLocaleString(this.t('es-AR', 'en-US'), {

@@ -1,3 +1,4 @@
+import { preference } from '../shared/preferences';
 import { Component, ElementRef, viewChild, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Session } from '../shared/session';
@@ -141,10 +142,11 @@ export class Popup {
     });
   }
   switchSpace() {
-    sessionStorage.setItem(
-      'finora.space',
-      this.s.space() === 'demo' ? 'personal' : 'demo',
-    );
+    const target = this.s.space() === 'demo' ? 'personal' : 'demo';
+    if (preference('space', target) !== target) {
+      this.s.error.set('storage');
+      return;
+    }
     location.reload();
   }
   contact(edit: boolean) {

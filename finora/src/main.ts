@@ -1,3 +1,4 @@
+import { preference } from './shared/preferences';
 import { Component, inject, effect, Injectable } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
@@ -57,8 +58,8 @@ class App {
     effect(() => {
       document.documentElement.lang = this.s.lang();
       this.i18n.setActiveLang(this.s.lang());
-      localStorage.setItem('finora.lang', this.s.lang());
-      localStorage.setItem('finora.theme', this.s.theme());
+      preference('lang', this.s.lang());
+      preference('theme', this.s.theme());
     });
     void this.s.init();
   }
@@ -87,13 +88,11 @@ bootstrapApplication(App, {
           loadComponent: () =>
             import('./features/dashboard').then((m) => m.Dashboard),
         },
-        ...paths
-          .slice(1, 5)
-          .map((path) => ({
-            path,
-            loadComponent: () =>
-              import('./features/records').then((m) => m.Records),
-          })),
+        ...paths.slice(1, 5).map((path) => ({
+          path,
+          loadComponent: () =>
+            import('./features/records').then((m) => m.Records),
+        })),
         { path: '**', redirectTo: 'home' },
       ],
       withHashLocation(),

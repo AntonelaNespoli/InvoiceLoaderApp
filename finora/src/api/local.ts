@@ -71,30 +71,48 @@ function seed() {
 
 const store = new Dexie('finora-v1');
 store.version(1).stores({ spaces: 'id', receipts: 'id' });
+store
+  .version(2)
+  .stores({ receipts: 'id, space' })
+  .upgrade((tx) => tx.table('receipts').clear());
 const spaces = store.table<{ id: string; data: Ledger }>('spaces');
-const receipts = store.table<{ id: string; body: string }>('receipts');
+const receipts = store.table<{ id: string; space: string; digest: string }>(
+  'receipts',
+);
 type Packet = { revision: string; action: Command | { op: 'reset' } };
 const pending = new Map<string, Packet>();
 const endpoint = new URL('api/v1/', document.baseURI).href;
 // Send only an opaque handle. Even if interception fails, no invoice data can leave the tab.
 async function handle(space: string, id: string, write: boolean) {
+  const packet = pending.get(id);
+  const digest = packet
+    ? Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest(
+            'SHA-256',
+            new TextEncoder().encode(JSON.stringify(packet)),
+          ),
+        ),
+      ).join('-')
+    : '';
   return store.transaction('rw', spaces, receipts, async () => {
     const current = await spaces.get(space);
     let data = current?.data ?? (space === 'demo' ? seed() : empty());
     if (write) {
-      const packet = pending.get(id);
       if (!packet) throw Error('invalid');
       const previous = await receipts.get(id);
       if (previous) {
-        if (previous.body !== JSON.stringify(packet)) throw Error('conflict');
+        if (previous.space !== space || previous.digest !== digest)
+          throw Error('conflict');
         return data;
       }
       if (data.revision !== packet.revision) throw Error('conflict');
       if (packet.action.op === 'reset') {
         if (space !== 'demo') throw Error('invalid');
+        await receipts.where('space').equals(space).delete();
         data = seed();
       } else apply(data, packet.action);
-      await receipts.put({ id, body: JSON.stringify(packet) });
+      await receipts.put({ id, space, digest });
     }
     if (!current || write) await spaces.put({ id: space, data });
     return data;
@@ -134,7 +152,11 @@ export async function request(
   packet?: Packet,
   id: string = uid(),
 ): Promise<Ledger> {
-  if (!navigator.serviceWorker.controller) throw Error('worker');
+  if (
+    !navigator.serviceWorker.controller ||
+    !['demo', 'personal'].includes(space)
+  )
+    throw Error('worker');
   if (packet) pending.set(id, packet);
   try {
     const response = await fetch(endpoint + space, {
