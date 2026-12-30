@@ -1,27 +1,41 @@
-# InvoiceLoaderApp
+# Finora
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 10.0.4.
+Aplicación de demostración para gestionar facturas de compra y venta, cuentas por cobrar y cuentas por pagar. Finora usa Angular 22 y se ejecuta desde la raíz del repositorio.
 
-## Development server
+## Ejecución local
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+Usá Node.js 24.22.3 y npm. Desde la raíz del repositorio ejecutá
 
-## Code scaffolding
+```sh
+npm ci
+npm start
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Abrí [Finora en localhost](http://localhost:4200). El navegador necesita IndexedDB y service workers. Usá localhost o HTTPS. La aplicación funciona sin credenciales.
 
-## Build
+## Recorrido sugerido
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+1. Explorá el panel de demostración y compará los gráficos de ECharts con los saldos de las cuentas.
+2. Cargá una venta y registrá un cobro parcial. Recargá la página y comprobá el saldo pendiente.
+3. Importá un lote de compras desde CSV. Revisá los errores antes de confirmar.
+4. Seleccioná facturas en distintas páginas. Excel permite descargar la selección, los resultados filtrados o el listado completo.
+5. Probá el tema oscuro, el cambio de idioma y las preguntas de Tique.
 
-## Running unit tests
+## Datos y límites
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+La API simulada con MSW usa Dexie e IndexedDB. Los espacios de demostración y personal se guardan por separado en el navegador. Usá datos ficticios. No hay autenticación, sincronización entre equipos ni copias de seguridad. Borrar los datos del sitio elimina los registros locales. El Excel es un informe y no restaura el espacio.
 
-## Running end-to-end tests
+Los importes se calculan en centavos. La validación de facturas y movimientos se concentra en el dominio. El módulo de exportación genera los libros con ExcelJS en un worker. Los estilos usan Sass.
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+## Verificación
 
-## Further help
+Desde la raíz del repositorio y con el puerto 4291 disponible ejecutá
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+```sh
+npm test
+npx playwright install chromium
+npm run e2e
+npm run build
+```
+
+El build genera los archivos estáticos en `dist/finora/browser/`. Para servirlos bajo la ruta del repositorio en GitHub Pages, usá `npm run build -- --base-href /InvoiceLoaderApp/`. Ambos comandos solo compilan la aplicación.
