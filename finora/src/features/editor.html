@@ -1,0 +1,160 @@
+<div class="stack">
+  @if(!review){
+  <div class="row tools">
+    <label
+      >{{t('Operación','Type')}}<select
+        [(ngModel)]="batch.kind"
+        [disabled]="!!batch.lines.length||!!csv"
+        (ngModelChange)="choose()"
+      >
+        <option value="sale">{{s.kind('sale')}}</option>
+        <option value="purchase">{{s.kind('purchase')}}</option>
+      </select></label
+    >
+    @if(!state().single){<label
+      >{{t('Nombre del lote','Batch name')}}<input
+        [(ngModel)]="batch.title"
+        maxlength="50" /></label
+    >}
+  </div>
+  @if(!people().length){
+  <p>
+    {{t('Creá primero un contacto compatible desde Contactos.','First create a
+    matching contact in Contacts.')}}
+  </p>
+  } @if(!csv){
+  <form class="stack" [formGroup]="form" (ngSubmit)="add()">
+    <label
+      >{{t('Contacto','Contact')}}<select formControlName="contact">
+        @for(c of people();track c.id){
+        <option [value]="c.id">{{c.name}} · {{c.id}}</option>
+        }
+      </select></label
+    >
+    <div class="fields">
+      <label
+        >{{t('Punto de venta','Branch')}}<input
+          formControlName="point"
+          maxlength="5"
+          inputmode="numeric"
+      /></label>
+      <label
+        >{{t('Número','Number')}}<input
+          formControlName="number"
+          maxlength="8"
+          inputmode="numeric"
+      /></label>
+      <label
+        >{{t('Emisión','Issued')}}<input
+          formControlName="issued"
+          type="date"
+          [max]="s.day()"
+      /></label>
+      <label
+        >{{t('Vencimiento','Due')}}<input
+          formControlName="due"
+          type="date"
+          [min]="form.controls.issued.value"
+      /></label>
+      <label
+        >{{t('Neto','Net')}} (ARS)<input
+          formControlName="net"
+          inputmode="decimal"
+          [placeholder]="t('1.234,50','1,234.50')"
+      /></label>
+      <label
+        >{{t('Impuesto','Tax')}}<select formControlName="rate">
+          @for(r of [0,1050,2100,2700];track r){
+          <option [ngValue]="r">{{r/100}}%</option>
+          }
+        </select></label
+      >
+    </div>
+    <div class="row">
+      <b aria-live="polite">Total {{money(preview())}}</b>
+      <button type="button" class="push" (click)="clear()">
+        {{t('Limpiar','Clear')}}
+      </button>
+      <button class="primary" [disabled]="s.busy()||!people().length">
+        {{state().single?t('Revisar','Review'):editId?t('Guardar','Save'):t('Agregar','Add')}}
+      </button>
+    </div>
+  </form>
+  } @if(!state().single){ @if(!csv){
+  <details>
+    <summary>{{t('Importar CSV','Import CSV')}}</summary>
+    <button (click)="template()">{{t('Plantilla','Template')}}</button
+    ><input
+      type="file"
+      accept=".csv"
+      aria-label="CSV"
+      (change)="read($any($event.target))"
+    />
+  </details>
+  }@else{
+  <div class="paper" style="max-height: 210px; overflow: auto">
+    @for(p of csv.problems;track $index){
+    <p class="error">{{p.row}} · {{s.message(p.code)}}</p>
+    } @for(l of csv.lines;track l.id){
+    <p>
+      {{l.name}} · {{l.point}}-{{l.number}} · {{money(l.net)}} +
+      {{money(tax(l))}} = {{money(total(l))}}
+    </p>
+    }
+  </div>
+  <b>{{csv.lines.length}} · {{money(sum(csv.lines))}}</b>
+  <button
+    [disabled]="!!csv.problems.length||s.busy()"
+    (click)="save(batch.lines.concat(csv.lines))"
+  >
+    {{t('Importar al borrador','Import into draft')}}
+  </button>
+  <button (click)="csv=undefined">{{t('Cancelar','Cancel')}}</button>} } }
+  @if(batch.lines.length&&(!state().single||review)){
+  <h2>{{batch.title}} · {{s.kind(batch.kind)}}</h2>
+  <div style="max-height: 220px; overflow: auto" class="paper">
+    @for(l of batch.lines;track l.id){
+    <div class="row">
+      {{l.name}} · {{l.point}}-{{l.number}} · {{money(total(l))}}
+      <small [class.error]="l.due<s.day()">{{s.date(l.due)}}</small>
+      @if(!review){<button class="push" (click)="edit(l)">
+        {{t('Editar','Edit')}}</button
+      ><button (click)="remove=l.id">{{t('Quitar','Remove')}}</button>
+      @if(remove===l.id){<button
+        (click)="save(batch.lines.slice(0,$index).concat(batch.lines.slice($index+1)))"
+      >
+        {{t('Confirmar','Confirm')}}</button
+      ><button (click)="remove=''">{{t('Cancelar','Cancel')}}</button>}}
+    </div>
+    }
+  </div>
+  @for(g of totals();track g.rate){<small
+    >{{g.n}} × {{g.rate/100}}% · {{money(g.net)}} + {{money(g.total-g.net)}} =
+    {{money(g.total)}}</small
+  >}
+  <b
+    >{{batch.lines.length}} · {{batch.kind==='sale'?t('Por
+    cobrar','Receivables'):t('Por pagar','Payables')}}
+    {{money(sum(batch.lines))}}</b
+  >
+  @if(review){<button (click)="review=false">{{t('Volver','Back')}}</button
+  ><button
+    class="primary"
+    [disabled]="s.busy()"
+    (click)="save(batch.lines,true)"
+  >
+    {{t('Confirmar','Confirm')}}</button
+  >} @else{<button
+    class="primary"
+    [disabled]="!!csv||form.dirty||!!editId"
+    (click)="review=true"
+  >
+    {{t('Revisar lote','Review batch')}}</button
+  >} } @if(!review&&!state().single&&(state().batch||batch.lines.length)){
+  @if(remove==='all'){<button (click)="discard()">
+    {{t('Confirmar descarte','Confirm discard')}} ({{batch.lines.length}})</button
+  ><button (click)="remove=''">{{t('Cancelar','Cancel')}}</button>}
+  @else{<button (click)="remove='all'">
+    {{t('Descartar borrador','Discard draft')}}</button
+  >}}
+</div>
