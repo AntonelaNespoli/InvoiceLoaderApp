@@ -8,32 +8,38 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@angular/core": "^22",
+    "@angular/cdk": "^22",
     "@angular/common": "^22",
     "@angular/compiler": "^22",
-    "@angular/platform-browser": "^22",
+    "@angular/core": "^22",
     "@angular/forms": "^22",
+    "@angular/platform-browser": "^22",
     "@angular/router": "^22",
-    "@angular/cdk": "^22",
     "@jsverse/transloco": "^8",
-    "rxjs": "^7.8",
-    "tslib": "^2",
-    "echarts": "^6",
-    "ngx-echarts": "^22",
     "dexie": "^4",
+    "echarts": "^6",
+    "exceljs": "^4",
     "msw": "^3",
+    "ngx-echarts": "^22",
     "papaparse": "^5",
-    "exceljs": "^4"
+    "rxjs": "^7.8",
+    "tslib": "^2"
   },
   "devDependencies": {
     "@angular/build": "^22",
     "@angular/cli": "^22",
     "@angular/compiler-cli": "^22",
-    "typescript": "~6.0.0",
+    "@axe-core/playwright": "^4",
+    "@playwright/test": "^1",
     "@types/papaparse": "^5",
     "prettier": "^3",
-    "vitest": "^4",
-    "@playwright/test": "^1",
-    "@axe-core/playwright": "^4"
+    "typescript": "~6.0.0",
+    "vitest": "^4"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1",
+      "unzipper": "0.12.5"
+    }
   }
 }

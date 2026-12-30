@@ -22,7 +22,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "buildTarget": "finora:build:development" }
+          "options": { "prebundle":{"exclude":["exceljs"]},"buildTarget": "finora:build:development" }
         }
       }
     }
