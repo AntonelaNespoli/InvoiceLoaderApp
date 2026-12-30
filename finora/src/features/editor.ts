@@ -1,4 +1,10 @@
-import { Component, input, output, inject } from '@angular/core';
+import {
+  Component,
+  ChangeDetectorRef,
+  input,
+  output,
+  inject,
+} from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { Session } from '../shared/session';
 import {
@@ -19,6 +25,7 @@ import { parseCsv, header } from './import';
   templateUrl: 'editor.html',
 })
 export class Editor {
+  private changes = inject(ChangeDetectorRef);
   state = input.required<Extract<WindowState, { type: 'edit' }>>();
   done = output();
   s = inject(Session);
@@ -162,6 +169,8 @@ export class Editor {
       this.s.error.set('');
     } catch {
       this.s.error.set('invalid');
+    } finally {
+      this.changes.markForCheck();
     }
   }
   template() {

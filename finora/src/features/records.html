@@ -132,6 +132,7 @@
         type="checkbox"
         [attr.aria-label]="t('Marcar página','Select page')"
         [checked]="allPage()"
+        [indeterminate]="partialPage()"
         (change)="toggle()"
       />
       <div class="line head">

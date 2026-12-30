@@ -21,7 +21,8 @@ export class Records {
     initialValue: this.route.snapshot.queryParamMap,
   });
   param = (key: string) => this.params().get(key) || '';
-  kind: Kind | '' = this.path === 'in' ? 'sale' : this.path === 'out' ? 'purchase' : '';
+  kind: Kind | '' =
+    this.path === 'in' ? 'sale' : this.path === 'out' ? 'purchase' : '';
   history = computed(
     () =>
       this.path === 'invoices' && !this.param('batch') && !this.param('mode'),
@@ -123,6 +124,10 @@ export class Records {
     this.filtered().filter((a) =>
       this.selected().has(this.history() ? a.batch : a.id),
     ),
+  );
+  partialPage = computed(
+    () =>
+      !this.allPage() && this.visible().some((g) => this.selected().has(g.id)),
   );
   allPage = computed(
     () =>
