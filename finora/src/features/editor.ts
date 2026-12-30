@@ -47,7 +47,32 @@ export class Editor {
   review = false;
   remove = '';
   csv?: ReturnType<typeof parseCsv>;
-  header = header;
+  contactName = '';
+  creating = false;
+  get dirty() {
+    return this.form.dirty || !!this.csv || !!this.contactName;
+  }
+  async createContact() {
+    const id = 'C' + uid().slice(0, 6).toUpperCase();
+    if (
+      await this.s.save({
+        op: 'contact',
+        edit: false,
+        contact: {
+          id,
+          name: this.contactName.trim(),
+          role: this.batch.kind,
+          archived: false,
+        },
+      })
+    ) {
+      this.form.controls.contact.setValue(id);
+      this.contactName = '';
+      this.creating = false;
+      this.changes.markForCheck();
+    }
+  }
+
   ngOnInit() {
     const st = this.state();
     this.batch = structuredClone(

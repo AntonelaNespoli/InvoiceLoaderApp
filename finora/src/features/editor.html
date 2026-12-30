@@ -2,38 +2,48 @@
   @if (!review) {
     <div class="row tools">
       <label
-        >{{ t('Operación', 'Type')
+        >{{ t("Operación", "Type")
         }}<select
           [(ngModel)]="batch.kind"
           [disabled]="!!batch.lines.length || !!csv"
           (ngModelChange)="choose()"
         >
-          <option value="sale">{{ s.kind('sale') }}</option>
-          <option value="purchase">{{ s.kind('purchase') }}</option>
+          <option value="sale">{{ s.kind("sale") }}</option>
+          <option value="purchase">{{ s.kind("purchase") }}</option>
         </select></label
       >
       @if (!state().single) {
         <label
-          >{{ t('Nombre del lote', 'Batch name')
+          >{{ t("Nombre del lote", "Batch name")
           }}<input [(ngModel)]="batch.title" maxlength="50"
         /></label>
       }
     </div>
-    @if (!people().length) {
-      <p>
-        {{
-          t(
-            'Creá primero un contacto compatible desde Contactos.',
-            'First create a
-    matching contact in Contacts.'
-          )
-        }}
-      </p>
-    }
     @if (!csv) {
+      @if (creating) {
+        <div class="paper stack">
+          <label
+            >{{ t("Nombre del contacto", "Contact name")
+            }}<input [(ngModel)]="contactName" maxlength="64"
+          /></label>
+          <button
+            [disabled]="!contactName.trim() || s.busy()"
+            (click)="createContact()"
+          >
+            {{ t("Guardar contacto", "Save contact") }}
+          </button>
+          <button (click)="contactName = ''; creating = false">
+            {{ t("Cancelar", "Cancel") }}
+          </button>
+        </div>
+      } @else {
+        <button (click)="creating = true">
+          + {{ t("Crear contacto", "Create contact") }}
+        </button>
+      }
       <form class="stack" [formGroup]="form" (ngSubmit)="add()">
         <label
-          >{{ t('Contacto', 'Contact')
+          >{{ t("Contacto", "Contact")
           }}<select formControlName="contact">
             @for (c of people(); track c.id) {
               <option [value]="c.id">{{ c.name }} · {{ c.id }}</option>
@@ -42,32 +52,32 @@
         >
         <div class="fields">
           <label
-            >{{ t('Punto de venta', 'Branch')
+            >{{ t("Punto de venta", "Branch")
             }}<input formControlName="point" maxlength="5" inputmode="numeric"
           /></label>
           <label
-            >{{ t('Número', 'Number')
+            >{{ t("Número", "Number")
             }}<input formControlName="number" maxlength="8" inputmode="numeric"
           /></label>
           <label
-            >{{ t('Emisión', 'Issued')
+            >{{ t("Emisión", "Issued")
             }}<input formControlName="issued" type="date" [max]="s.day()"
           /></label>
           <label
-            >{{ t('Vencimiento', 'Due')
+            >{{ t("Vencimiento", "Due")
             }}<input
               formControlName="due"
               type="date"
               [min]="form.controls.issued.value"
           /></label>
           <label
-            >{{ t('Neto', 'Net') }} (ARS)<input
+            >{{ t("Neto", "Net") }} (ARS)<input
               formControlName="net"
               inputmode="decimal"
               [placeholder]="t('1.234,50', '1,234.50')"
           /></label>
           <label
-            >{{ t('Impuesto', 'Tax')
+            >{{ t("Impuesto", "Tax")
             }}<select formControlName="rate">
               @for (r of [0, 1050, 2100, 2700]; track r) {
                 <option [ngValue]="r">{{ r / 100 }}%</option>
@@ -78,15 +88,18 @@
         <div class="row">
           <b aria-live="polite">Total {{ money(preview()) }}</b>
           <button type="button" class="push" (click)="clear()">
-            {{ t('Limpiar', 'Clear') }}
+            {{ t("Limpiar", "Clear") }}
           </button>
-          <button class="primary" [disabled]="s.busy() || !people().length">
+          <button
+            class="primary"
+            [disabled]="s.busy() || !people().length || creating"
+          >
             {{
               state().single
-                ? t('Revisar', 'Review')
+                ? t("Revisar", "Review")
                 : editId
-                  ? t('Guardar', 'Save')
-                  : t('Agregar', 'Add')
+                  ? t("Guardar", "Save")
+                  : t("Agregar", "Add")
             }}
           </button>
         </div>
@@ -95,9 +108,9 @@
     @if (!state().single) {
       @if (!csv) {
         <details>
-          <summary>{{ t('Importar CSV', 'Import CSV') }}</summary>
+          <summary>{{ t("Importar CSV", "Import CSV") }}</summary>
           <button (click)="template()">
-            {{ t('Plantilla', 'Template') }}</button><input
+            {{ t("Plantilla", "Template") }}</button><input
             type="file"
             accept=".csv"
             aria-label="CSV"
@@ -121,9 +134,9 @@
           [disabled]="!!csv.problems.length || s.busy()"
           (click)="save(batch.lines.concat(csv.lines))"
         >
-          {{ t('Importar al borrador', 'Import into draft') }}
+          {{ t("Importar al borrador", "Import into draft") }}
         </button>
-        <button (click)="csv = undefined">{{ t('Cancelar', 'Cancel') }}</button>
+        <button (click)="csv = undefined">{{ t("Cancelar", "Cancel") }}</button>
       }
     }
   }
@@ -136,8 +149,8 @@
           <small [class.error]="l.due < s.day()">{{ s.date(l.due) }}</small>
           @if (!review) {
             <button class="push" (click)="edit(l)">
-              {{ t('Editar', 'Edit') }}</button><button (click)="remove = l.id">
-              {{ t('Quitar', 'Remove') }}
+              {{ t("Editar", "Edit") }}</button><button (click)="remove = l.id">
+              {{ t("Quitar", "Remove") }}
             </button>
             @if (remove === l.id) {
               <button
@@ -149,10 +162,10 @@
                   )
                 "
               >
-                {{ t('Confirmar', 'Confirm') }}</button><button
+                {{ t("Confirmar", "Confirm") }}</button><button
                 (click)="remove = ''"
               >
-                {{ t('Cancelar', 'Cancel') }}
+                {{ t("Cancelar", "Cancel") }}
               </button>
             }
           }
@@ -168,44 +181,44 @@
     <b
       >{{ batch.lines.length }} ·
       {{
-        batch.kind === 'sale'
+        batch.kind === "sale"
           ? t(
-              'Por
-    cobrar',
-              'Receivables'
+              "Por
+    cobrar",
+              "Receivables"
             )
-          : t('Por pagar', 'Payables')
+          : t("Por pagar", "Payables")
       }}
       {{ money(sum(batch.lines)) }}</b
     >
     @if (review) {
-      <button (click)="review = false">{{ t('Volver', 'Back') }}</button><button
+      <button (click)="review = false">{{ t("Volver", "Back") }}</button><button
         class="primary"
         [disabled]="s.busy()"
         (click)="save(batch.lines, true)"
       >
-        {{ t('Confirmar', 'Confirm') }}
+        {{ t("Confirmar", "Confirm") }}
       </button>
     } @else {
       <button
         class="primary"
-        [disabled]="!!csv || form.dirty || !!editId"
+        [disabled]="dirty || !!editId || creating"
         (click)="review = true"
       >
-        {{ t('Revisar lote', 'Review batch') }}
+        {{ t("Revisar lote", "Review batch") }}
       </button>
     }
   }
   @if (!review && !state().single && (state().batch || batch.lines.length)) {
-    @if (remove === 'all') {
+    @if (remove === "all") {
       <button (click)="discard()">
-        {{ t('Confirmar descarte', 'Confirm discard') }} ({{
+        {{ t("Confirmar descarte", "Confirm discard") }} ({{
           batch.lines.length
         }})</button
-      ><button (click)="remove = ''">{{ t('Cancelar', 'Cancel') }}</button>
+      ><button (click)="remove = ''">{{ t("Cancelar", "Cancel") }}</button>
     } @else {
       <button (click)="remove = 'all'">
-        {{ t('Descartar borrador', 'Discard draft') }}
+        {{ t("Descartar borrador", "Discard draft") }}
       </button>
     }
   }

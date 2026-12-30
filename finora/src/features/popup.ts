@@ -93,6 +93,20 @@ export class Popup {
   ngAfterViewInit() {
     this.dialog().nativeElement.showModal();
   }
+  editor = viewChild(Editor);
+  requestClose() {
+    if (
+      this.editor()?.dirty &&
+      !window.confirm(
+        this.t(
+          '¿Descartar los cambios sin guardar? Las filas guardadas se conservan.',
+          'Discard unsaved changes? Saved rows will be kept.',
+        ),
+      )
+    )
+      return;
+    this.close();
+  }
   close() {
     if (this.s.busy()) return;
     this.dialog().nativeElement.close();
