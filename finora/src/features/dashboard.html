@@ -1,0 +1,145 @@
+<div class="row">
+  <div>
+    <h1>{{t('Resumen financiero','Financial overview')}}</h1>
+    <small>{{s.date(s.day())}} · ARS</small>
+  </div>
+  <button
+    class="primary push"
+    (click)="w.open({type:'edit',kind:'sale',single:true})"
+  >
+    <img src="6.svg" width="18" alt="" />{{t('Nueva factura','New invoice')}}
+  </button>
+</div>
+<div class="metrics">
+  @for(a of amounts();track $index){
+  <button (click)="go($index?'out':'in')">
+    <div class="row">
+      <img [src]="($index+2)+'.svg'" alt="" width="21" /><b
+        >{{$index?t('Por pagar','Payables'):t('Por cobrar','Receivables')}}</b
+      >
+    </div>
+    <strong class="amount" [class]="$index?'amount purchase':'amount sale'"
+      >{{money(a.balance)}}</strong
+    ><small
+      >{{a.count}} {{t('pendientes','open')}} · {{t('Vencido','Overdue')}}
+      {{money(a.overdue)}}</small
+    >
+  </button>
+  }
+  <button [disabled]="!valid()" (click)="go('invoices','','moves')">
+    <div class="row">
+      <img src="0.svg" width="21" alt="" /><b
+        >{{t('Flujo neto','Net cash flow')}}</b
+      >
+    </div>
+    <strong class="amount">{{valid()?money(flow()):'—'}}</strong
+    ><small class="wide"
+      >{{t('Cobros menos pagos del período','Receipts minus payments')}}</small
+    >
+  </button>
+</div>
+<div class="mini row">
+  <img src="tique.svg" width="45" alt="" /><b
+    >{{t('¡Hola! Soy Tique.','Hi! I’m Tique.')}}</b
+  ><button class="push" (click)="w.open({type:'help'})">
+    {{t('¿Te ayudo?','Need help?')}}
+  </button>
+</div>
+<div class="split">
+  <section class="sub">
+    <div class="title">
+      <img src="0.svg" width="18" alt="" />{{t('Movimientos','Activity')}} · ARS
+    </div>
+    <div class="paper">
+      <div class="row tools">
+        <label
+          >{{t('Desde','From')}}<input
+            type="date"
+            [(ngModel)]="from"
+            [max]="to()" /></label
+        ><label
+          >{{t('Hasta','Through')}}<input
+            type="date"
+            [(ngModel)]="to"
+            [max]="s.day()"
+        /></label>
+      </div>
+      @if(valid()){ @if(buckets().length && (buckets().some(hasActivity))){
+      <div
+        echarts
+        [options]="options()"
+        (chartClick)="detail($event.dataIndex,$any($event).seriesIndex)"
+        style="height: 190px"
+      ></div>
+      <details>
+        <summary>{{t('Tabla de movimientos','Activity table')}}</summary>
+        @for(b of buckets();track b.start){
+        <div class="row">
+          <small>{{b.start}}</small>@for(n of b.values;track $index){<button
+            (click)="detail(buckets().indexOf(b),$index)"
+          >
+            {{$index?t('Pagos','Payments'):t('Cobros','Receipts')}} {{money(n)}}</button
+          >}
+        </div>
+        }
+      </details>
+      }@else{
+      <p style="padding: 24px 0">
+        {{t('Sin movimientos en este período','No transactions for these
+        dates')}}
+      </p>
+      }
+      <div class="row">
+        @for(a of amounts();track $index){<button
+          class="link"
+          (click)="go('invoices',$index?'purchase':'sale','issued')"
+        >
+          {{$index?t('Compras','Purchases'):t('Ventas','Sales')}}
+          {{money(a.volume)}}</button
+        >}
+      </div>
+      }@else{
+      <p role="alert">{{s.message('date')}}</p>
+      }
+    </div>
+  </section>
+  <section class="sub side">
+    <div class="title"><img src="tique.svg" width="21" alt="" />Tique.exe</div>
+    <div class="buddy" style="min-height: 165px">
+      <img src="tique.svg" width="120" alt="" />
+    </div>
+    <div class="talk">
+      <b>{{t('¡Hola! Soy Tique.','Hi! I’m Tique.')}}</b><br />{{t('¿Revisamos
+      los vencimientos?','Let’s check your due dates.')}}
+    </div>
+    <button style="width: 100%" (click)="w.open({type:'help'})">
+      {{t('Preguntale a Tique','Ask Tique')}} →
+    </button>
+  </section>
+</div>
+<div class="row">
+  <img src="7.svg" alt="" width="22" />
+  <h2>{{t('Agenda de vencimientos','Due dates')}}</h2>
+  <button class="push link" (click)="go('invoices')">
+    {{t('Ver todo','View all')}} →
+  </button>
+</div>
+<div class="list">
+  <div class="line head">
+    <span>{{t('Contacto','Contact')}}</span
+    ><span>{{t('Operación','Type')}}</span
+    ><span>{{t('Vencimiento','Due')}}</span
+    ><span>{{t('Saldo','Balance')}}</span>
+  </div>
+  @for(a of agenda();track a.id){<button
+    class="line"
+    (click)="w.open({type:'detail',row:a})"
+  >
+    <b>{{a.name}}</b
+    ><span [class]="a.kind">{{a.kind==='sale'?'↓':'↑'}} {{s.kind(a.kind)}}</span
+    ><span [class.purchase]="a.due<s.day()">{{s.status(a)}}</span
+    ><span>{{money(a.balance)}}</span></button
+  >}@empty{
+  <p class="paper">{{t('Sin vencimientos próximos.','Nothing due soon.')}}</p>
+  }
+</div>
