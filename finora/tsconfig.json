@@ -1,1 +1,14 @@
-{"compilerOptions":{"strict":true,"target":"ES2022","module":"preserve","moduleResolution":"bundler","skipLibCheck":true,"experimentalDecorators":true,"types":[],"lib":["ES2023","DOM","DOM.Iterable"]},"angularCompilerOptions":{"strictTemplates":true},"files":["src/main.ts"]}
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "types": [],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "angularCompilerOptions": { "strictTemplates": true },
+  "files": ["src/main.ts"]
+}
