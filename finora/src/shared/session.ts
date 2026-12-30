@@ -30,7 +30,7 @@ export class Session {
   error = signal('');
   ready = signal(false);
   channel = new BroadcastChannel('finora-changes');
-  t = (es: string, en: string) => (this.lang() === 'es' ? es : en);
+  t = <T extends string | string[]>(es: T, en: T) => (this.lang() === 'es' ? es : en);
   money = (value: number) =>
     ' $ ' +
     (value / 100).toLocaleString(this.t('es-AR', 'en-US'), {
