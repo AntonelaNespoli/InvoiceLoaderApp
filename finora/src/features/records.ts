@@ -94,6 +94,10 @@ export class Records {
     const groups = new Set(rows.map((a) => a.batch));
     return this.sorted().filter((a) => groups.has(a.batch));
   });
+  movementRows = computed(() => {
+    const map = new Map(this.all().map((a) => [a.id, a]));
+    return this.movements().map((m) => ({ m, a: map.get(m.line)! }));
+  });
   groups = computed(() => {
     const map = new Map<string, Account[]>();
     for (const a of this.filtered()) {
@@ -150,9 +154,11 @@ export class Records {
     });
   }
   open(a: Account) {
-    if (this.history())
+    if (this.history()) {
+      this.choose(false);
+      this.report.set(false);
       this.router.navigate(['/invoices'], { queryParams: { batch: a.batch } });
-    else this.w.open({ type: 'detail', row: a });
+    } else this.w.open({ type: 'detail', row: a });
   }
   toggle(id?: string) {
     const ids = new Set(this.selected()),
