@@ -28,7 +28,7 @@ echarts.use([
   templateUrl: 'dashboard.html',
 })
 export class Dashboard {
-  total=total;
+  total = total;
   hasActivity = (b: { values: number[] }) => b.values.some(Boolean);
   s = inject(Session);
   w = inject(Windows);

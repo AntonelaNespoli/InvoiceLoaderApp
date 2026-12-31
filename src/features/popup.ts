@@ -1,3 +1,4 @@
+import {Guide} from './guide';
 import { preference } from '../shared/preferences';
 import { Component, ElementRef, viewChild, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import {
 import { Editor } from './editor';
 @Component({
   selector: 'fin-popup',
-  imports: [FormsModule, Editor],
+  imports: [FormsModule, Editor,Guide],
   templateUrl: 'popup.html',
 })
 export class Popup {
@@ -39,56 +40,10 @@ export class Popup {
   amount = '';
   date = this.s.day();
   ref = '';
-  question = -1;
+
   review = false;
   reason = '';
   voidId = '';
-  questions = () =>
-    this.t(
-      [
-        '¿Qué vence hoy?',
-        '¿Cómo cargo un lote?',
-        '¿Cómo se hizo Finora?',
-        '¿Dónde quedan mis datos?',
-      ],
-      [
-        'What’s due today?',
-        'How do I add a batch?',
-        'How was Finora built?',
-        'Where is my data?',
-      ],
-    );
-  answers() {
-    const due = this.s
-      .rows()
-      .filter((a) => a.due === this.s.day() && a.balance);
-    return [
-      (['sale', 'purchase'] as const)
-        .map(
-          (k) =>
-            this.s.kind(k) +
-            ' · ' +
-            this.money(
-              due
-                .filter((a) => a.kind === k)
-                .reduce((n, a) => n + a.balance, 0),
-            ),
-        )
-        .join(' / '),
-      this.t(
-        'Entrá a Facturas → Nuevo lote. Agregá compras o ventas, revisá los importes y confirmá. Hasta entonces no afectan los saldos.',
-        'Open Invoices → New batch. Add purchases or sales, review and confirm to update balances.',
-      ),
-      this.t(
-        'Finora moderniza InvoiceLoaderApp con Angular, Sass y Apache ECharts. MSW simula la API en este navegador. Mi guía usa respuestas prearmadas.',
-        'Finora brings InvoiceLoaderApp to Angular, Sass and Apache ECharts. MSW simulates the API locally. My answers are scripted.',
-      ),
-      this.t(
-        'En IndexedDB, solo en este navegador. Usá datos ficticios. Restablecer la demo conserva tu espacio personal.',
-        'In IndexedDB on this browser. Use fictional data. Resetting the demo preserves your personal space.',
-      ),
-    ];
-  }
   ngOnInit() {
     const st = this.state();
     if (st.type === 'contact' && st.contact) this.who = { ...st.contact };

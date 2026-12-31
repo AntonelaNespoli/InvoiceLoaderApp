@@ -851,3 +851,13 @@ html:has(.night) {
     overflow: auto;
   }
 }
+#finora95{
+ dialog.guide{width:550px;height:min(700px,94dvh)}
+ dialog.guide .content{display:flex;overflow:auto;min-height:0}
+ fin-guide{display:flex;flex:1;min-width:0;flex-direction:column;gap:10px}
+ fin-guide .questions{overflow:auto;min-height:90px;flex:1}
+ fin-guide section>button{width:100%;min-height:42px;justify-content:start;text-align:left}
+ fin-guide section{margin-bottom:5px}
+ fin-guide .talk{box-shadow:var(--sink)}
+ @media(max-height:550px){fin-guide .buddy{display:none}}
+}

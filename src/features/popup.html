@@ -4,7 +4,7 @@
   class="win"
   [class.large]="st.type === 'edit'"
   [class.invoice]="st.type === 'detail'"
-  aria-labelledby="caption"
+  [class.guide]="st.type==='help'" aria-labelledby="caption"
   (cancel)="$event.preventDefault(); requestClose()"
 >
   <div class="title" id="caption">
@@ -30,30 +30,7 @@
   </div>
   <div class="content">
     @switch (st.type) {
-      @case ('help') {
-        <div class="buddy"><img src="tique.svg" width="112" alt="" /></div>
-        <div class="talk" aria-live="polite">
-          {{
-            question === -1
-              ? t(
-                  '¡Hola! Soy Tique. ¿Qué querés saber?',
-                  'Hi! I’m Tique.
-      How can I help?'
-                )
-              : answers()[question]
-          }}
-        </div>
-        <div class="menu">
-          @for (q of questions(); track q) {
-            <button
-              [class.on]="question === $index"
-              (click)="question = $index"
-            >
-              {{ q }}
-            </button>
-          }
-        </div>
-      }
+ @case ('help'){<fin-guide (close)="close()"/>}
       @case ('space') {
         <p>
           {{
