@@ -17,6 +17,7 @@ export class Session {
   db = signal(empty());
   rows = computed(() => accounts(this.db()));
   day = signal(today());
+  period = signal<number | null>(30);
   from = signal(shift(this.day(), -29));
   to = signal(this.day());
   lang = signal(

@@ -38,19 +38,12 @@ export class Dashboard {
   recent = signal(false);
   from = this.s.from;
   range(n: number) {
+    this.s.period.set(n);
     this.from.set(
       n ? shift(this.s.day(), 1 - n) : this.s.day().slice(0, 8) + '01',
     );
     this.to.set(this.s.day());
   }
-  selected(n: number) {
-    return (
-      this.to() === this.s.day() &&
-      this.from() ===
-        (n ? shift(this.s.day(), 1 - n) : this.s.day().slice(0, 8) + '01')
-    );
-  }
-
   to = this.s.to;
   valid = computed(
     () =>

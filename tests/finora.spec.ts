@@ -198,3 +198,21 @@ test('contact receivables reconcile with the open and partial status filters', a
   await p.keyboard.press('Escape');
   await expect(p.locator('.choices')).toHaveCount(0);
 });
+test('rolling dates and calendar month use a single active preset', async ({
+  page: p,
+}) => {
+  await p.clock.setFixedTime(new Date('2026-06-30T15:00:00Z'));
+  await p.reload();
+  const dates = p.locator('input[type=date]:visible');
+  for (const label of ['Este mes', '30 días', '7 días']) {
+    const button = p.getByRole('button', { name: label, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.locator('button[aria-pressed=true].on')).toHaveCount(1);
+    await expect(dates.first()).toHaveValue(
+      label === '7 días' ? '2026-06-24' : '2026-06-01',
+    );
+  }
+  await dates.first().fill('2026-06-02');
+  await expect(p.locator('button[aria-pressed=true].on')).toHaveCount(0);
+});

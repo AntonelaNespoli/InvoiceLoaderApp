@@ -85,7 +85,11 @@
     <div class="paper">
       <div class="row">
         @for (n of [7, 30, 0]; track n) {
-          <button [class.on]="selected(n)" (click)="range(n)">
+          <button
+            [class.on]="s.period() === n"
+            [attr.aria-pressed]="s.period() === n"
+            (click)="range(n)"
+          >
             {{ n ? n + t(' días', ' days') : t('Este mes', 'This month') }}
           </button>
         }
@@ -94,10 +98,18 @@
       <div class="row tools">
         <label
           >{{ t('Desde', 'From')
-          }}<input type="date" [(ngModel)]="from" [max]="to()" /></label
+          }}<input
+            type="date"
+            (ngModelChange)="s.period.set(null)"
+            [(ngModel)]="from"
+            [max]="to()" /></label
         ><label
           >{{ t('Hasta', 'Through')
-          }}<input type="date" [(ngModel)]="to" [max]="s.day()"
+          }}<input
+            type="date"
+            (ngModelChange)="s.period.set(null)"
+            [(ngModel)]="to"
+            [max]="s.day()"
         /></label>
       </div>
       @if (valid()) {
