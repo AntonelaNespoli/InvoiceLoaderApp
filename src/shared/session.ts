@@ -53,7 +53,7 @@ export class Session {
       : k === 'sale'
         ? this.t('Cliente', 'Customer')
         : this.t('Proveedor', 'Supplier');
-  settlement = (a: Account) =>
+  settlement = (a: Pick<Account, 'kind' | 'balance' | 'paid'>) =>
     a.kind === 'sale'
       ? !a.balance
         ? this.t('Cobrada', 'Collected')
@@ -89,6 +89,7 @@ export class Session {
           'Elegí un IVA y no repitas impuestos.',
           'Choose one VAT rate and avoid duplicate taxes.',
         ),
+        export: this.t('No se pudo generar el Excel.', 'Excel export failed.'),
         invalid: this.t(
           'Revisá los campos obligatorios.',
           'Check required fields.',

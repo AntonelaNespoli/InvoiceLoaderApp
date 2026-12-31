@@ -1,232 +1,363 @@
 <div class="stack">
   <div class="row">
     <h1>{{ title() }}</h1>
-    @if (path === "contacts") {
+    @if (path === 'contacts') {
       <button class="primary push" (click)="w.open({ type: 'contact' })">
-        + {{ t("Contacto", "Contact") }}
+        + {{ t('Contacto', 'Contact') }}
       </button>
-    } @else if (param("batch") || param("mode")) {
+    } @else if (param('batch') || param('mode')) {
       <button class="push" (click)="clear()">
-        {{ t("Todas las facturas", "All invoices") }}
+        {{ t('Todas las facturas', 'All invoices') }}
       </button>
     } @else {
       <button
         class="primary push"
         (click)="w.open({ type: 'edit', kind: kind || 'sale', single: true })"
       >
-        {{ t("Nueva factura", "New invoice") }}
+        {{ t('Nueva factura', 'New invoice') }}
       </button>
       @if (history()) {
         <button (click)="newBatch()">
-          {{ t("Nuevo lote", "New batch") }}
+          {{ t('Nuevo lote', 'New batch') }}
+          @if (drafts().length) {
+            ⚠ {{ drafts().length }}
+          }
         </button>
       }
     }
   </div>
   @if (history() && drafts().length) {
     <div class="row">
-      <b>{{ t("Borradores", "Drafts") }}</b>
+      <b>{{ t('Borradores', 'Drafts') }}</b><fin-hint
+        [text]="
+          t(
+            'Hay lotes sin confirmar. Podés retomar su carga.',
+            'Resume unfinished batches here.'
+          )
+        "
+      />
       @for (b of drafts(); track b.id) {
         <button (click)="w.open({ type: 'edit', batch: b, kind: b.kind })">
-          {{ b.title }} ({{ b.lines.length }})
+          {{ t('Retomar', 'Resume') }} · {{ b.title }} ·
+          {{ s.kind(b.kind) }} ({{ b.lines.length }})
         </button>
       }
     </div>
   }
-  @if (moves()) {
-    <p>{{ param("start") }} → {{ param("end") }}</p>
-    @for (entry of movementRows(); track entry.m.id) {
-      @let a = entry.a; @let m = entry.m;
-      ><button class="line" (click)="open(a)">
-        <b>{{ a.name }}</b><span>{{ s.kind(a.kind) }}</span
-        ><span>{{ s.date(m.date) }}</span
-        ><span>{{ money(m.amount) }}</span>
-      </button>
-    } @empty {
-      <p>{{ t("Sin movimientos", "No transactions") }}</p>
-    }
-  } @else {
-    <div class="row tools">
-      <label
-        >{{ t("Buscar", "Search")
-        }}<input
-          type="search"
-          [ngModel]="param('q')"
-          (ngModelChange)="update('q', $event)"
-      /></label>
-      @if (path !== "contacts") {
-        @if (!kind) {
-          <label
-            >{{ t("Operación", "Type")
-            }}<select
-              [ngModel]="param('kind')"
-              (ngModelChange)="update('kind', $event)"
-            >
-              <option value="">—</option>
-              <option value="sale">{{ s.kind("sale") }}</option>
-              <option value="purchase">{{ s.kind("purchase") }}</option>
-            </select></label
-          >
-        }
+  @if (param('contact')) {
+    <div class="row">
+      <button (click)="backContacts()">
+        ← {{ t('Contactos', 'Contacts') }}</button
+      >{{ contactName() }}
+    </div>
+  }
+  <div class="row tools">
+    <label
+      >{{ t('Buscar', 'Search')
+      }}<input
+        type="search"
+        [placeholder]="
+          path === 'contacts'
+            ? t('Nombre, código o email', 'Name, code or email')
+            : t('Nº, contacto o lote', 'No., contact or batch')
+        "
+        [ngModel]="param('q')"
+        (ngModelChange)="update('q', $event)"
+    /></label>
+    @if (path !== 'contacts') {
+      @if (!kind) {
         <label
-          >{{ t("Estado", "Status")
+          >{{ t('Operación', 'Type')
           }}<select
-            [ngModel]="param('status')"
-            (ngModelChange)="update('status', $event)"
+            [ngModel]="param('kind')"
+            (ngModelChange)="update('kind', $event)"
           >
-            <option value="">—</option>
-            <option value="open">{{ t("Pendiente", "Open") }}</option>
-            <option value="partial">{{ t("Parcial", "Partial") }}</option>
-            <option value="late">{{ t("Vencida", "Overdue") }}</option>
-            <option value="paid">{{ t("Saldada", "Settled") }}</option>
-          </select></label
-        >
-        <label
-          >{{ t("Orden", "Order")
-          }}<select
-            [ngModel]="param('sort')"
-            (ngModelChange)="update('sort', $event)"
-          >
-            <option value="">{{ t("Vencimiento", "Due") }}</option>
-            <option value="issued">{{ t("Emisión", "Issued") }}</option>
-            <option value="amount">Total ↓</option>
-            <option value="balance">{{ t("Saldo", "Balance") }} ↓</option>
+            <option value="">{{ t('Todas', 'All') }}</option>
+            <option value="sale">{{ s.kind('sale') }}</option>
+            <option value="purchase">{{ s.kind('purchase') }}</option>
           </select></label
         >
       }
-    </div>
-    @if (path === "contacts") {
-      <div class="grid">
-        @for (c of s.db().contacts; track c.id) {
-          @if (matches(c.name + " " + c.id)) {
-            <button (click)="w.open({ type: 'contact', contact: c })">
-              <img src="4.svg" alt="" />{{ c.name }} · {{ c.id }}
-              {{ c.archived ? "×" : "" }}
-            </button>
-          }
+      <div class="states">
+        <span id="state-title">{{ t('Estado', 'Status') }}</span>
+        <button
+          aria-labelledby="state-title state-value"
+          [attr.aria-expanded]="expanded"
+          (click)="expanded = !expanded"
+        >
+          <span id="state-value">{{ statusLabel() }}</span
+          >⌄
+        </button>
+        @if (expanded) {
+          <div class="choices" role="group" aria-labelledby="state-title">
+            @for (o of statusOptions(); track o.key) {
+              <label
+                ><input
+                  type="checkbox"
+                  [checked]="states().includes(o.key)"
+                  (change)="changeStatus(o.key)"
+                />{{ o.label }}</label
+              >
+            }
+          </div>
         }
       </div>
     } @else {
-      <details [open]="!!param('start') || !!param('end')">
-        <summary>
-          {{ kind ? t("Vencimiento", "Due") : t("Emisión", "Issued") }}
-        </summary>
-        <div class="fields">
-          <label
-            >{{ t("Desde", "From")
-            }}<input
-              type="date"
-              [ngModel]="param('start')"
-              (ngModelChange)="update('start', $event)" /></label
-          ><label
-            >{{ t("Hasta", "Through")
-            }}<input
-              type="date"
-              [ngModel]="param('end')"
-              (ngModelChange)="update('end', $event)"
-          /></label>
-        </div>
-      </details>
-      <div class="row">
-        <button (click)="clear()">{{ t("Limpiar", "Clear") }}</button>
-        <button (click)="choose(!selected().size)">
-          {{
-            selected().size
-              ? t("Desmarcar", "Deselect")
-              : t(
-                  "Seleccionar todo",
-                  "Select
-      all"
-                )
-          }}
-          ({{ selected().size || groups().length }})
-        </button>
-        <button class="push" (click)="report.set(!report())">Excel ↓</button>
-      </div>
-      @if (report()) {
-        <div class="paper stack">
-          @if (exporting()) {
-            <button (click)="stop()">{{ t("Cancelar", "Cancel") }}</button>
-          } @else {
-            @for (o of options(); track o.name) {
-              <button
-                [class.primary]="selected().size ? $first : $index === 1"
-                [disabled]="!o.rows.length"
-                (click)="download($index)"
-              >
-                {{ o.name }} ·
-                @if (history()) {
-                  {{ o.count }} {{ t("lotes", "batches") }} /
-                }
-                {{ o.rows.length }} {{ t("facturas", "invoices") }}
-              </button>
-            }
+      <label
+        >{{ t('Rol', 'Role')
+        }}<select
+          [ngModel]="param('role')"
+          (ngModelChange)="update('role', $event)"
+        >
+          <option value="">{{ t('Todos', 'All') }}</option>
+          @for (r of roles; track r) {
+            <option [value]="r">{{ s.role(r) }}</option>
           }
-        </div>
-      }
-      <small aria-live="polite">{{ notice() }}</small>
-      <div class="list">
-        <div class="item">
-          <input
-            type="checkbox"
-            [attr.aria-label]="t('Marcar página', 'Select page')"
-            [checked]="allPage()"
-            [indeterminate]="partialPage()"
-            (change)="toggle()"
-          />
-          <div class="line head">
-            <span>{{
-              history() ? t("Lote", "Batch") : t("Contacto", "Contact")
-            }}</span><span>{{ t("Operación", "Type") }}</span
-            ><span>{{
-              history() ? t("Facturas", "Invoices") : t("Estado", "Status")
-            }}</span
-            ><span>{{ kind ? t("Saldo", "Balance") : "Total" }}</span>
+        </select></label
+      >
+      <label
+        ><input
+          type="checkbox"
+          [checked]="!!param('archived')"
+          (change)="update('archived', param('archived') ? '' : '1')"
+        />
+        {{ t('Ver contactos archivados', 'Include archived') }}</label
+      >
+    }
+  </div>
+  @if (path === 'contacts') {
+    <div class="grid cards">
+      @for (c of contacts(); track c.id) {
+        <article class="paper stack">
+          <div class="row">
+            <img src="4.svg" alt="" />
+            <h2>{{ c.name }}</h2>
+            <b class="chip">{{ s.role(c.role) }}</b>
           </div>
-        </div>
-        @for (g of visible(); track g.id) {
-          @let a = g.a;
-          <div class="item">
-            <input
-              type="checkbox"
-              [attr.aria-label]="a.title + ' ' + a.number"
-              [checked]="selected().has(g.id)"
-              (change)="toggle(g.id)"
-            />
-            <button class="line" (click)="open(a)">
-              <b
-                >{{ history() ? a.title : a.name }}<br /><small>{{
-                  history() ? a.name : a.point + "-" + a.number
-                }}</small></b
-              ><span [class]="a.kind">{{ s.kind(a.kind) }}</span>
-              <span
-                >{{ history() ? g.rows.length : s.status(a) }}
-                @if (!history() && a.paid && a.balance) {
-                  · {{ t("Parcial", "Partial") }}
-                }</span
-              ><span>{{ money(g.sum) }}</span>
+          <small
+            >{{ c.id }}
+            @if (c.archived) {
+              · {{ t('Archivado', 'Archived') }}
+            }
+            @if (c.incomplete) {
+              · {{ t('Incompleto', 'Incomplete') }}
+            }
+          </small>
+          @if (c.email) {
+            <p>{{ c.email }}</p>
+          }
+          @if (c.phone) {
+            <p>{{ c.phone }}</p>
+          }
+          @if (c.notes) {
+            <p>{{ c.notes }}</p>
+          }
+          @for (k of kinds; track k) {
+            @let value = balances().get(c.id)?.[k] || 0;
+            <button [disabled]="!value" (click)="historyOf(c.id, k)">
+              {{
+                k === 'sale'
+                  ? t('Por cobrar', 'Receivables')
+                  : t('Por pagar', 'Payables')
+              }}
+              <b class="push">{{ money(value) }} →</b>
+            </button>
+          }
+          <div class="row">
+            <button (click)="historyOf(c.id)">
+              {{ t('Historial', 'History') }}
+            </button>
+            <button (click)="w.open({ type: 'contact', contact: c })">
+              {{ t('Editar', 'Edit') }}
+            </button>
+            <button [disabled]="s.busy()" (click)="archive(c)">
+              {{
+                c.archived
+                  ? t('Reactivar', 'Restore')
+                  : t('Archivar', 'Archive')
+              }}
             </button>
           </div>
-        } @empty {
-          <p class="paper">{{ t("Sin resultados", "No results") }}</p>
-        }
+        </article>
+      } @empty {
+        <p>{{ t('Sin contactos para mostrar', 'No contacts to show') }}</p>
+      }
+    </div>
+  } @else {
+    <details [open]="!!param('start') || !!param('end')">
+      <summary>
+        {{
+          kind
+            ? t('Filtrar por vencimiento', 'Filter by due date')
+            : t('Filtrar por fecha de emisión', 'Filter by issue date')
+        }}
+      </summary>
+      <div class="fields">
+        <label
+          >{{ t('Desde', 'From')
+          }}<input
+            type="date"
+            [ngModel]="param('start')"
+            (ngModelChange)="update('start', $event)" /></label
+        ><label
+          >{{ t('Hasta', 'Through')
+          }}<input
+            type="date"
+            [ngModel]="param('end')"
+            (ngModelChange)="update('end', $event)"
+        /></label>
       </div>
-      <div class="row">
-        <b>{{ groups().length }} · {{ money(sum(filtered())) }}</b
-        ><button
+    </details>
+    <div class="row">
+      <button (click)="clear()">{{ t('Limpiar', 'Clear') }}</button>
+      <button (click)="choose(!selected().size)">
+        {{
+          selected().size
+            ? t('Desmarcar', 'Deselect')
+            : t(
+                'Seleccionar todo',
+                'Select
+      all'
+              )
+        }}
+        ({{ selected().size || groups().length }})
+      </button>
+      @if (exporter.busy()) {
+        <button (click)="exporter.stop()">{{ t('Cancelar', 'Cancel') }}</button>
+      } @else {
+        <button
           class="push"
-          [disabled]="page() === 1"
-          (click)="update('page', page() - 1)"
+          [disabled]="!marked()"
+          (click)="download(true)"
+          [title]="t('Marcá las filas a exportar', 'Select rows first')"
         >
-          ←</button
-        >{{ page()
-        }}<button
-          [disabled]="page() * 8 >= groups().length"
-          (click)="update('page', page() + 1)"
-        >
-          →
+          {{ t('Exportar selección', 'Export selection') }} ({{ marked() }})
         </button>
-      </div>
-    }
+        <button
+          class="primary"
+          [disabled]="!filtered().length"
+          (click)="download(false)"
+        >
+          {{
+            hasFilters()
+              ? t('Exportar resultados', 'Export results')
+              : t('Exportar todo', 'Export all')
+          }}
+          ({{ filtered().length }}) ↓
+        </button>
+      }
+    </div>
+    <small aria-live="polite">{{ notice() }}</small>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <input
+                type="checkbox"
+                [attr.aria-label]="t('Marcar página', 'Select page')"
+                [checked]="allPage()"
+                [indeterminate]="partialPage()"
+                (change)="toggle()"
+              />
+            </th>
+            @for (h of headers(history()); track $index) {
+              <th [attr.aria-sort]="direction($index)">
+                <button (click)="sort($index)">
+                  {{ h }}
+                  {{
+                    direction($index) === 'none'
+                      ? '↕'
+                      : direction($index) === 'ascending'
+                        ? '▲'
+                        : '▼'
+                  }}
+                </button>
+              </th>
+            }
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of visible(); track g.id) {
+            <tr class="item">
+              <td>
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="g.a.title + ' ' + g.a.number"
+                  [checked]="selected().has(g.id)"
+                  (change)="toggle(g.id)"
+                />
+              </td>
+              @for (v of g.cells; track $index) {
+                <td [class.purchase]="$index >= g.cells.length - 2 && +v < 0">
+                  {{
+                    $index >= g.cells.length - 2
+                      ? money(+v)
+                      : !history() && ($index === 3 || $index === 4)
+                        ? s.date('' + v)
+                        : v
+                  }}
+                </td>
+              }
+              <td>
+                <button (click)="open(g.a)">{{ t('Ver', 'View') }} ›</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="10">{{ t('Sin resultados', 'No results') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="paper row">
+      @if (history()) {
+        <b>{{ groups().length }} {{ t('lotes', 'batches') }} ·</b>
+      }
+      <b>{{ filtered().length }} {{ t('facturas', 'invoices') }}</b>
+      @if (kind !== 'purchase') {
+        <span class="sale"
+          >{{ t('Por cobrar', 'Receivables') }}
+          <b>{{ money(sums().sale) }}</b></span
+        >
+      }
+      @if (kind !== 'sale') {
+        <span class="purchase"
+          >{{ t('Por pagar', 'Payables') }}
+          <b>{{ money(-sums().purchase) }}</b></span
+        >
+      }
+      @if (!kind) {
+        <span
+          >{{ t('Posición neta', 'Net position') }}
+          <b>{{ money(sums().sale - sums().purchase) }}</b></span
+        >
+      }
+    </div>
+    <div class="row">
+      <button
+        class="push"
+        [disabled]="page() === 1"
+        (click)="update('page', 1)"
+      >
+        «</button
+      ><button [disabled]="page() === 1" (click)="update('page', page() - 1)">
+        ←
+      </button>
+      {{ t('Página', 'Page') }} {{ page() }} {{ t('de', 'of') }} {{ pages() }}
+      <button
+        [disabled]="page() === pages()"
+        (click)="update('page', page() + 1)"
+      >
+        →</button
+      ><button
+        [disabled]="page() === pages()"
+        (click)="update('page', pages())"
+      >
+        »
+      </button>
+    </div>
   }
 </div>

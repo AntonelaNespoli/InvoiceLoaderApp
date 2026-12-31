@@ -729,3 +729,88 @@ html:has(.night) {
     padding-bottom: 24px;
   }
 }
+#finora95 {
+  .scroll {
+    overflow: auto;
+    background: var(--paper);
+  }
+  table {
+    width: 100%;
+    white-space: nowrap;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  tr.item {
+    display: table-row;
+  }
+  td,
+  th {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid var(--face);
+  }
+  th {
+    background: var(--tint);
+  }
+  th button {
+    box-shadow: none;
+    background: none;
+    padding: 4px;
+    font-weight: bold;
+  }
+  tr:hover {
+    background: var(--tint);
+  }
+  .states {
+    position: relative;
+    min-width: 0;
+  }
+  .states > button {
+    width: 100%;
+    margin-top: 4px;
+    justify-content: space-between;
+    background: var(--paper);
+    box-shadow: var(--sink);
+    height: 37px;
+  }
+  .states button span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .choices {
+    position: absolute;
+    z-index: 4;
+    min-width: 100%;
+    right: 0;
+    width: max-content;
+    max-height: 40dvh;
+    overflow: auto;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    box-shadow: 2px 3px #0005;
+  }
+  .choices label {
+    display: flex;
+    gap: 6px;
+    padding: 9px;
+    cursor: pointer;
+    &:hover,
+    &:focus-within {
+      background: var(--blue);
+      color: white;
+    }
+  }
+  details {
+    padding: 8px;
+    background: var(--tint);
+  }
+  @container (max-width:690px) {
+    .tools .states {
+      flex-basis: 100%;
+    }
+    .choices label {
+      min-height: 44px;
+    }
+  }
+}
