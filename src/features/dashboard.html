@@ -105,9 +105,20 @@
           <div
             echarts
             [options]="options()"
+            (chartLegendSelectChanged)="visibility($event.selected)"
             (chartClick)="activity.show(buckets()[$event.dataIndex].start)"
             style="height: 190px"
           ></div>
+          @if (hidden()[0] && hidden()[1]) {
+            <p role="status">
+              {{
+                t(
+                  'Las dos series están ocultas. Usá la leyenda para volver a mostrarlas.',
+                  'Both series are hidden. Use the legend to show them again.'
+                )
+              }}
+            </p>
+          }
           <button (click)="activity.show()">
             {{ t('Ver movimientos', 'View transactions') }} →
           </button>
@@ -116,8 +127,7 @@
             {{
               t(
                 'Sin movimientos en este período',
-                'No transactions for these
-        dates'
+                'No transactions for these dates'
               )
             }}
           </p>
@@ -155,7 +165,9 @@
     <button style="width: 100%" (click)="w.open({ type: 'help' })">
       {{ t('Preguntale a Tique', 'Ask Tique') }} →
     </button>
-    <button style="width:100%" (click)="w.tour.set(0)">{{t("Mostrame cómo funciona","Show me around")}}</button>
+    <button style="width: 100%" (click)="w.tour.set(0)">
+      {{ t('Mostrame cómo funciona', 'Show me around') }}
+    </button>
   </section>
 </div>
 <div class="row">

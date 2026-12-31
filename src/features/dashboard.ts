@@ -108,12 +108,27 @@ export class Dashboard {
   flow = computed(() =>
     this.buckets().reduce((n, d) => n + d.values[0] - d.values[1], 0),
   );
+  hidden = signal<boolean[]>([false, false]);
+  visibility(selected: Record<string, boolean>) {
+    this.hidden.set(
+      [this.t('Ingresos', 'Income'), this.t('Egresos', 'Expenses')].map(
+        (name) => selected[name] === false,
+      ),
+    );
+  }
   options = computed(() => {
     const color = this.s.dark() ? '#f4f2ff' : '#26263c';
     return {
       animation: false,
       grid: { left: 8, right: 14, top: 40, bottom: 10, containLabel: true },
-      legend: { top: 0, textStyle: { color } },
+      legend: {
+        top: 0,
+        textStyle: { color },
+        selected: {
+          [this.t('Ingresos', 'Income')]: !this.hidden()[0],
+          [this.t('Egresos', 'Expenses')]: !this.hidden()[1],
+        },
+      },
       tooltip: {
         trigger: 'axis',
         renderMode: 'richText',
@@ -122,9 +137,14 @@ export class Dashboard {
       xAxis: {
         type: 'category',
         data: this.buckets().map((d) =>
-          d.start === d.end ? d.start.slice(5) : d.start.slice(0, 7),
+          d.start === d.end ? d.start : d.start + ' – ' + d.end,
         ),
-        axisLabel: { color, hideOverlap: true },
+        axisLabel: {
+          color,
+          hideOverlap: true,
+          formatter: (label: string) =>
+            label.includes(' – ') ? label.slice(0, 7) : label.slice(5),
+        },
       },
       yAxis: {
         type: 'value',
