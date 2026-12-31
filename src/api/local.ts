@@ -25,7 +25,7 @@ function seed() {
   db.contacts = names.map((name, i) => ({
     id: 'C00' + (i + 1),
     name,
-    role: 'both',
+    role: i < 2 ? 'both' : i % 2 ? 'purchase' : 'sale',
     archived: false,
   }));
   for (let i = 0; i < 20; i++) {
@@ -62,7 +62,7 @@ function seed() {
         line: id,
         id: uid(),
         amount,
-        date: shift(day, -Math.min(i, Number(day.slice(-2)) - 1)),
+        date: shift(day, -Math.floor(i / 2)),
         reference: 'Demo',
       });
   }

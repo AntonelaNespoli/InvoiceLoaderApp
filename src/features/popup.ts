@@ -150,6 +150,7 @@ export class Popup {
     location.reload();
   }
   contact(edit: boolean) {
+    this.who.incomplete = false;
     this.who.id = this.who.id.trim().toUpperCase();
     this.who.name = this.who.name.trim();
     void this.submit({ op: 'contact', contact: this.who, edit });

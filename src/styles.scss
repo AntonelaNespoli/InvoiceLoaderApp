@@ -814,3 +814,7 @@ html:has(.night) {
     }
   }
 }
+#finora95 .cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  align-items: start;
+}
