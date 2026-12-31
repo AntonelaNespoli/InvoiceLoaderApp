@@ -11,7 +11,8 @@
       </button>
     } @else {
       <button
-        data-new class="primary push"
+        data-new
+        class="primary push"
         (click)="w.open({ type: 'edit', kind: kind || 'sale', single: true })"
       >
         {{ t('Nueva factura', 'New invoice') }}
@@ -39,7 +40,8 @@
       @for (b of drafts(); track b.id) {
         <button (click)="w.open({ type: 'edit', batch: b, kind: b.kind })">
           {{ t('Retomar', 'Resume') }} · {{ b.title }} ·
-          {{ s.kind(b.kind) }} ({{ b.lines.length }})
+          {{ s.kind(b.kind) }} ({{ b.lines.length }}) ·
+          {{ money(draftTotal(b)) }}
         </button>
       }
     </div>
@@ -85,8 +87,7 @@
           [attr.aria-expanded]="expanded"
           (click)="expanded = !expanded"
         >
-          <span id="state-value">{{ statusLabel() }}</span
-          >⌄
+          <span id="state-value">{{ statusLabel() }}</span>⌄
         </button>
         @if (expanded) {
           <div class="choices" role="group" aria-labelledby="state-title">
@@ -209,18 +210,17 @@
       </div>
     </details>
     <div class="row">
-      <button (click)="clear()">{{ t('Limpiar', 'Clear') }}</button>
+      <button (click)="clear()">
+        {{ t('Limpiar filtros', 'Clear filters') }}
+      </button>
       <button (click)="choose(!selected().size)">
         {{
           selected().size
             ? t('Desmarcar', 'Deselect')
-            : t(
-                'Seleccionar todo',
-                'Select
-      all'
-              )
+            : t('Seleccionar todo', 'Select all')
         }}
-        ({{ selected().size || groups().length }})
+        ({{ selected().size || groups().length }}
+        {{ history() ? t('lotes', 'batches') : t('facturas', 'invoices') }})
       </button>
       @if (exporter.busy()) {
         <button (click)="exporter.stop()">{{ t('Cancelar', 'Cancel') }}</button>
@@ -228,10 +228,12 @@
         <button
           class="push"
           [disabled]="!marked()"
-          data-export (click)="download(true)"
+          data-export
+          (click)="download(true)"
           [title]="t('Marcá las filas a exportar', 'Select rows first')"
         >
-          {{ t('Exportar selección', 'Export selection') }} ({{ marked() }})
+          {{ t('Exportar selección', 'Export selection') }} ({{ marked() }}
+          {{ t('facturas', 'invoices') }})
         </button>
         <button
           class="primary"

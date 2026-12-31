@@ -120,7 +120,8 @@ test('CSV preview and three Excel scopes preserve the exact account sets', async
     ['Exportar resultados', 32],
     ['Exportar todo', 120],
   ] as const) {
-    if (n === 120) await p.getByText('Limpiar', { exact: true }).click();
+    if (n === 120)
+      await p.getByText('Limpiar filtros', { exact: true }).click();
     const result = p.waitForEvent('download');
     await p.getByText(new RegExp(label)).click();
     const book = new Workbook();
@@ -176,7 +177,24 @@ test('CSV examples support retry and preserve a draft on discard', async ({
   await p.getByText('Ejemplo válido').click();
   await p.getByText('Agregar facturas al lote').click();
   await expect(p.getByText('Revisar lote')).toBeEnabled();
+  await p.getByText('Importar CSV').click();
   await p.getByText('Probar error').click();
   await p.getByText('Descartar archivo').click();
   await expect(p.getByText('Revisar lote')).toBeEnabled();
+});
+test('contact receivables reconcile with the open and partial status filters', async ({
+  page: p,
+}) => {
+  await p.locator('nav').getByText('Contactos').click();
+  const btn = p
+    .locator('.cards button:enabled')
+    .filter({ hasText: 'Por cobrar' })
+    .first();
+  const balance = (await btn.locator('b').innerText()).replace('→', '').trim();
+  await btn.click();
+  await expect(p.locator('.paper .sale b')).toHaveText(balance);
+  await p.locator('.states button').click();
+  await expect(p.locator('.choices input:checked')).toHaveCount(2);
+  await p.keyboard.press('Escape');
+  await expect(p.locator('.choices')).toHaveCount(0);
 });

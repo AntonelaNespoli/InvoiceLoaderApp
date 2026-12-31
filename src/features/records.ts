@@ -4,7 +4,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Session } from '../shared/session';
 import { Windows } from '../shared/windows';
-import { type Account, type Contact, type Kind, total } from '../domain/ledger';
+import {
+  type Batch,
+  type Account,
+  type Contact,
+  type Kind,
+  total,
+} from '../domain/ledger';
 import { Exporter, type Sheet } from './export';
 import { Hint } from '../shared/hint';
 import { HostListener, ElementRef } from '@angular/core';
@@ -147,6 +153,8 @@ export class Records {
           : this.t('Contacto archivado', 'Contact archived'),
       );
   }
+  draftTotal = (batch: Batch) =>
+    batch.lines.reduce((n, line) => n + total(line), 0);
   drafts = computed(() => this.s.db().batches.filter((b) => !b.confirmed));
   all = computed(() =>
     this.s
@@ -320,8 +328,6 @@ export class Records {
       this.visible().length > 0 &&
       this.visible().every((g) => this.selected().has(g.id)),
   );
-  sum = (rows: Account[]) =>
-    rows.reduce((n, a) => n + (this.kind ? a.balance : total(a)), 0);
   update(key: string, value: string | number) {
     if (!['page', 'sort'].includes(key) && this.selected().size) {
       this.selected.set(new Set());
