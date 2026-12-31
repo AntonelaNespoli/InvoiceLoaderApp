@@ -58,6 +58,19 @@ export class Session {
   message = (key: string) =>
     (
       ({
+        operation: this.t(
+          'La operación no coincide con el lote.',
+          'Operation does not match this batch.',
+        ),
+        missing: this.t('Faltan columnas.', 'Missing columns.'),
+        structure: this.t(
+          'Revisá columnas, separadores y cantidad de filas (1–5000).',
+          'Check columns, separators and row count (1–5000).',
+        ),
+        taxes: this.t(
+          'Elegí un IVA y no repitas impuestos.',
+          'Choose one VAT rate and avoid duplicate taxes.',
+        ),
         invalid: this.t(
           'Revisá los campos obligatorios.',
           'Check required fields.',
