@@ -19,7 +19,26 @@ Abrí [Finora en localhost](http://localhost:4200). El navegador necesita Indexe
 2. Cargá una venta y registrá un cobro parcial. Recargá la página y comprobá el saldo pendiente.
 3. Importá un lote de compras desde CSV. Revisá los errores antes de confirmar.
 4. Seleccioná facturas en distintas páginas. Excel permite descargar la selección, los resultados filtrados o el listado completo.
-5. Probá el tema oscuro, el cambio de idioma y las preguntas de Tique.
+5. Abrí **Ayuda → Mostrame cómo funciona**. Tique señala los controles en seis pasos. Podés salir con Escape. Las respuestas se calculan localmente y el recorrido no registra operaciones.
+
+## Cómo leer los saldos
+
+Por cobrar y Por pagar incluyen comprobantes pendientes y parciales. Desde Contactos, elegí un saldo para ver las facturas que lo componen. En el resumen, el flujo neto muestra los ingresos menos los egresos registrados durante el período. Abrí **Ver movimientos** para consultar un día y volver desde la factura.
+
+## Importar y exportar
+
+En **Facturas → Nuevo lote**, elegí la operación y abrí **Importar CSV**. Descargá la plantilla o probá los ejemplos. Usá un contacto activo compatible, fechas AAAA-MM-DD y coma decimal.
+
+```csv
+codigo;punto;numero;emision;vencimiento;neto;impuestos
+C001;1;321;2025-02-01;2025-03-01;100,00;IVA21|IIBB3
+```
+
+Cada fila hereda la operación del lote. Si incluís la columna opcional `operacion`, usá `venta` o `compra` según corresponda. Elegí un IVA entre `IVA0`, `IVA105`, `IVA21` e `IVA27`. Podés sumar `IIBB3` y `MUN1` con el separador `|`. Las tasas son ilustrativas y se aplican sobre el neto. El ejemplo suma ARS 124,00.
+
+Corregí las filas señaladas antes de agregar el archivo al borrador. Revisá y confirmá el lote para que impacte en las cuentas.
+
+Excel conserva las columnas y el orden de la tabla. Exportá las filas marcadas o todos los resultados del filtro. Para exportar el listado completo, limpiá los filtros primero.
 
 ## Datos y límites
 
