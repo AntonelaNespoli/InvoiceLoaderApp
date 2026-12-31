@@ -33,9 +33,9 @@ test('new invoice and selection across pages export', async ({ page: p }) => {
   await p.getByText('→', { exact: true }).click();
   await expect(p.getByText('←', { exact: true })).toBeEnabled();
   await p.getByRole('checkbox').nth(1).check();
-  await p.getByText('Excel ↓').click();
+
   const file = p.waitForEvent('download', { timeout: 10000 });
-  await p.getByText(/Seleccionados/).click();
+  await p.getByText(/Exportar selección/).click();
   const book = new Workbook();
   await book.xlsx.readFile(await (await file).path());
   expect(book.getWorksheet('Facturas')?.rowCount).toBe(3);
@@ -71,7 +71,7 @@ test('purchase batch remains a draft until confirmation', async ({
   await p.locator('dialog select').first().selectOption('purchase');
   await p.locator('[formcontrolname=number]').fill('678');
   await p.locator('[formcontrolname=net]').fill('100,00');
-  await p.getByText('Agregar', { exact: true }).click();
+  await p.getByText('Agregar factura', { exact: true }).click();
   await p.getByText('Revisar lote').click();
   await p.getByText('Confirmar', { exact: true }).click();
   await expect(p.locator('dialog')).toHaveCount(0);
@@ -98,14 +98,12 @@ test('CSV preview and three Excel scopes preserve the exact account sets', async
   );
   const header =
     'operacion;contacto;punto;numero;emision;vencimiento;neto;tasa';
-  await p
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'batch.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from([header, ...rows].join(String.fromCharCode(10))),
-    });
-  await p.getByText('Importar al borrador').click();
+  await p.locator('input[type=file]').setInputFiles({
+    name: 'batch.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([header, ...rows].join(String.fromCharCode(10))),
+  });
+  await p.getByText('Agregar facturas al lote').click();
   await p.getByText('Revisar lote').click();
   await p.getByText('Confirmar', { exact: true }).click();
   await expect(p.locator('dialog')).toHaveCount(0);
@@ -118,11 +116,11 @@ test('CSV preview and three Excel scopes preserve the exact account sets', async
   await expect(p.locator('.item').nth(1)).toContainText('00005008');
   await p.getByRole('checkbox').nth(1).check();
   for (const [label, n] of [
-    ['Seleccionados', 5],
-    ['Todos los resultados', 32],
-    ['Todos los registros', 120],
+    ['Exportar selección', 5],
+    ['Exportar resultados', 32],
+    ['Exportar todo', 120],
   ] as const) {
-    await p.getByText('Excel ↓').click();
+    if (n === 120) await p.getByText('Limpiar', { exact: true }).click();
     const result = p.waitForEvent('download');
     await p.getByText(new RegExp(label)).click();
     const book = new Workbook();
@@ -130,7 +128,7 @@ test('CSV preview and three Excel scopes preserve the exact account sets', async
     const sheet = book.getWorksheet('Facturas')!;
     expect(sheet.rowCount).toBe(n + 1);
     expect(sheet.getCell('C2').value).toBe('00001-00005000');
-    expect(sheet.getCell('J2').value).toBe(121);
+    expect(sheet.getCell('G2').value).toBe(121);
     if (n === 5) expect(sheet.getCell('C6').value).toBe('00001-00005008');
   }
 });
