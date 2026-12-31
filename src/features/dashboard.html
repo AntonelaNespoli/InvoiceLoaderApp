@@ -10,13 +10,27 @@
     <img src="6.svg" width="18" alt="" />{{ t('Nueva factura', 'New invoice') }}
   </button>
 </div>
+<fin-activity #activity [start]="from()" [end]="to()" />
 <div class="metrics">
   @for (a of amounts(); track $index) {
-    <button (click)="go($index ? 'out' : 'in')">
+    <article class="paper">
       <div class="row">
         <img [src]="$index + 2 + '.svg'" alt="" width="21" /><b>{{
           $index ? t('Por pagar', 'Payables') : t('Por cobrar', 'Receivables')
-        }}</b>
+        }}</b
+        ><fin-hint
+          [text]="
+            $index
+              ? t(
+                  'Saldo pendiente con proveedores, sin importar el período.',
+                  'All outstanding supplier balances.'
+                )
+              : t(
+                  'Saldo pendiente de clientes, sin importar el período.',
+                  'All open client balances.'
+                )
+          "
+        />
       </div>
       <strong
         class="amount"
@@ -25,21 +39,34 @@
         >{{ a.count }} {{ t('pendientes', 'open') }} ·
         {{ t('Vencido', 'Overdue') }} {{ money(a.overdue) }}</small
       >
-    </button>
+      <button class="push" (click)="go($index ? 'out' : 'in')">
+        {{ t('Ver más', 'More') }} →
+      </button>
+    </article>
   }
-  <button [disabled]="!valid()" (click)="go('invoices', '', 'moves')">
+  <article class="paper" id="flow">
     <div class="row">
       <img src="0.svg" width="21" alt="" /><b>{{
         t('Flujo neto', 'Net cash flow')
-      }}</b>
+      }}</b
+      ><fin-hint
+        [text]="
+          t(
+            'Ingresos menos egresos registrados en el período. No equivale a la ganancia.',
+            'Income minus expenses during this period. This is not profit.'
+          )
+        "
+      />
     </div>
-    <strong class="amount">{{ valid() ? money(flow()) : '—' }}</strong><small
-      class="wide"
-      >{{
-        t('Cobros menos pagos del período', 'Receipts minus payments')
-      }}</small
-    >
-  </button>
+    <strong class="amount" [class.purchase]="flow() < 0">{{
+      valid() ? money(flow()) : '—'
+    }}</strong><small class="wide">{{
+      t('Ingresos menos egresos', 'Receipts minus payments')
+    }}</small>
+    <button [disabled]="!valid()" class="push" (click)="activity.show()">
+      {{ t('Ver más', 'More') }} →
+    </button>
+  </article>
 </div>
 <div class="mini row">
   <img src="tique.svg" width="45" alt="" /><b>{{
@@ -56,6 +83,14 @@
       ARS
     </div>
     <div class="paper">
+      <div class="row">
+        @for (n of [7, 30, 0]; track n) {
+          <button [class.on]="selected(n)" (click)="range(n)">
+            {{ n ? n + t(' días', ' days') : t('Este mes', 'This month') }}
+          </button>
+        }
+      </div>
+      <br />
       <div class="row tools">
         <label
           >{{ t('Desde', 'From')
@@ -70,25 +105,12 @@
           <div
             echarts
             [options]="options()"
-            (chartClick)="detail($event.dataIndex, $any($event).seriesIndex)"
+            (chartClick)="activity.show(buckets()[$event.dataIndex].start)"
             style="height: 190px"
           ></div>
-          <details>
-            <summary>{{ t('Tabla de movimientos', 'Activity table') }}</summary>
-            @for (b of buckets(); track b.start) {
-              <div class="row">
-                <small>{{ b.start }}</small>
-                @for (n of b.values; track $index) {
-                  <button (click)="detail(buckets().indexOf(b), $index)">
-                    {{
-                      $index ? t('Pagos', 'Payments') : t('Cobros', 'Receipts')
-                    }}
-                    {{ money(n) }}
-                  </button>
-                }
-              </div>
-            }
-          </details>
+          <button (click)="activity.show()">
+            {{ t('Ver movimientos', 'View transactions') }} →
+          </button>
         } @else {
           <p style="padding: 24px 0">
             {{
@@ -137,7 +159,13 @@
 </div>
 <div class="row">
   <img src="7.svg" alt="" width="22" />
-  <h2>{{ t('Agenda de vencimientos', 'Due dates') }}</h2>
+  <button [class.on]="!recent()" (click)="recent.set(false)">
+    {{ t('Agenda de vencimientos', 'Due dates') }}</button><button
+    [class.on]="recent()"
+    (click)="recent.set(true)"
+  >
+    {{ t('Últimas facturas', 'Latest invoices') }}
+  </button>
   <button class="push link" (click)="go('invoices')">
     {{ t('Ver todo', 'View all') }} →
   </button>
@@ -148,14 +176,17 @@
       t('Operación', 'Type')
     }}</span
     ><span>{{ t('Vencimiento', 'Due') }}</span
-    ><span>{{ t('Saldo', 'Balance') }}</span>
+    ><span>{{ recent() ? 'Total' : t('Saldo', 'Balance') }}</span>
   </div>
-  @for (a of agenda(); track a.id) {
+  @for (a of recent() ? s.rows().slice(0, 5) : agenda(); track a.id) {
     <button class="line" (click)="w.open({ type: 'detail', row: a })">
-      <b>{{ a.name }}</b><span [class]="a.kind"
+      <b>{{ a.name }} · {{ a.point }}-{{ a.number }}</b
+      ><span [class]="a.kind"
         >{{ a.kind === 'sale' ? '↓' : '↑' }} {{ s.kind(a.kind) }}</span
-      ><span [class.purchase]="a.due < s.day()">{{ s.status(a) }}</span
-      ><span>{{ money(a.balance) }}</span>
+      ><span [class.purchase]="a.due < s.day()"
+        >{{ s.settlement(a) }} ·
+        {{ a.balance ? s.status(a) : s.date(a.due) }}</span
+      ><span>{{ money(recent() ? total(a) : a.balance) }}</span>
     </button>
   } @empty {
     <p class="paper">

@@ -4,6 +4,7 @@ import {
   accounts,
   empty,
   today,
+  shift,
   type Command,
   type Account,
   type Kind,
@@ -16,6 +17,8 @@ export class Session {
   db = signal(empty());
   rows = computed(() => accounts(this.db()));
   day = signal(today());
+  from = signal(shift(this.day(), -29));
+  to = signal(this.day());
   lang = signal(
     preference('lang') || (navigator.language.startsWith('en') ? 'en' : 'es'),
   );

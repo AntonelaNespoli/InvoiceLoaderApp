@@ -1,3 +1,5 @@
+import { Activity } from './activity';
+import { Hint } from '../shared/hint';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -21,19 +23,35 @@ echarts.use([
   SVGRenderer,
 ]);
 @Component({
-  imports: [NgxEchartsDirective, FormsModule],
+  imports: [Hint, Activity, NgxEchartsDirective, FormsModule],
   providers: [provideEchartsCore({ echarts })],
   templateUrl: 'dashboard.html',
 })
 export class Dashboard {
+  total=total;
   hasActivity = (b: { values: number[] }) => b.values.some(Boolean);
   s = inject(Session);
   w = inject(Windows);
   router = inject(Router);
   t = this.s.t;
   money = this.s.money;
-  from = signal(this.s.day().slice(0, 8) + '01');
-  to = signal(this.s.day());
+  recent = signal(false);
+  from = this.s.from;
+  range(n: number) {
+    this.from.set(
+      n ? shift(this.s.day(), 1 - n) : this.s.day().slice(0, 8) + '01',
+    );
+    this.to.set(this.s.day());
+  }
+  selected(n: number) {
+    return (
+      this.to() === this.s.day() &&
+      this.from() ===
+        (n ? shift(this.s.day(), 1 - n) : this.s.day().slice(0, 8) + '01')
+    );
+  }
+
+  to = this.s.to;
   valid = computed(
     () =>
       !!this.from() &&
@@ -44,7 +62,7 @@ export class Dashboard {
   agenda = computed(() =>
     this.s
       .rows()
-      .filter((a) => a.balance && a.due <= shift(this.s.day(), 7))
+      .filter((a) => a.balance)
       .sort((a, b) => a.due.localeCompare(b.due)),
   );
   amounts = computed(() => {
@@ -95,7 +113,7 @@ export class Dashboard {
     return {
       animation: false,
       grid: { left: 8, right: 14, top: 40, bottom: 10, containLabel: true },
-      legend: { textStyle: { color } },
+      legend: { top: 0, textStyle: { color } },
       tooltip: {
         trigger: 'axis',
         renderMode: 'richText',
@@ -118,7 +136,7 @@ export class Dashboard {
             }).format(n / 100),
         },
       },
-      series: [this.t('Cobros', 'Receipts'), this.t('Pagos', 'Payments')].map(
+      series: [this.t('Ingresos', 'Income'), this.t('Egresos', 'Expenses')].map(
         (name, i) => ({
           name,
           type: 'bar',
@@ -134,18 +152,6 @@ export class Dashboard {
       ),
     };
   });
-  detail(index: number, series: number) {
-    const b = this.buckets()[index];
-    if (!b) return;
-    this.router.navigate(['/invoices'], {
-      queryParams: {
-        start: b.start,
-        end: b.end,
-        kind: series ? 'purchase' : 'sale',
-        mode: 'moves',
-      },
-    });
-  }
   go(path: string, kind = '', mode = '') {
     this.router.navigate([path], {
       queryParams: mode

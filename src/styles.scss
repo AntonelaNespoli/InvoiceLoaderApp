@@ -825,3 +825,29 @@ html:has(.night) {
   padding: 10px;
   background: var(--paper);
 }
+#finora95 {
+  .metrics article {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+  }
+  .metrics article button:not(:active) {
+    background: var(--face);
+    box-shadow: var(--edge);
+    margin-top: auto;
+    padding: 8px 12px;
+  }
+  .day {
+    display: inline-grid;
+    width: 94%;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  .list {
+    max-height: 345px;
+    overflow: auto;
+  }
+}

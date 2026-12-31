@@ -27,7 +27,8 @@ export async function report(sheets: Sheet[]) {
             widths[i] = Math.max(26, widths[i]);
             return Number(v) / 100;
           }
-          if (dates.includes(i)) return new Date(v + 'T00:00:00Z');
+          if (dates.includes(i) && v !== 'Total')
+            return new Date(v + 'T00:00:00Z');
           widths[i] = Math.max(widths[i], String(v).length + 4);
           return v;
         }),
