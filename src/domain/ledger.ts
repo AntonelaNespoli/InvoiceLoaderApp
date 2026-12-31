@@ -5,6 +5,8 @@ export type Contact = {
   role: Kind | 'both';
   archived: boolean;
   email?: string;
+  phone?: string;
+  incomplete?: boolean;
   notes?: string;
 };
 export type Line = {
@@ -14,6 +16,7 @@ export type Line = {
   number: string;
   net: number;
   rate: number;
+  extras?: Levy[];
   issued: string;
   due: string;
   name?: string;
@@ -65,8 +68,21 @@ export function cents(raw: string, en = false) {
   const n = Number(whole) * 100 + Number(part.padEnd(2, '0'));
   return Number.isSafeInteger(n) ? n : 0;
 }
-export function tax(l: Pick<Line, 'net' | 'rate'>) {
+// Codes identify immutable demo rates. Persist a copy on the invoice.
+export const vatRates = { IVA0: 0, IVA105: 1050, IVA21: 2100, IVA27: 2700 };
+export const levies = [
+  { code: 'IIBB3', rate: 300 },
+  { code: 'MUN1', rate: 100 },
+] as const;
+export type Levy = (typeof levies)[number];
+export function charge(l: Pick<Line, 'net' | 'rate'>) {
   return Number((BigInt(l.net) * BigInt(l.rate) + 5000n) / 10000n);
+}
+export function tax(l: Pick<Line, 'net' | 'rate' | 'extras'>) {
+  return (l.extras ?? []).reduce(
+    (sum, e) => sum + charge({ net: l.net, rate: e.rate }),
+    charge(l),
+  );
 }
 export const total = (l: Line) => l.net + tax(l);
 export function accounts(db: Ledger) {
@@ -96,7 +112,7 @@ export type Command =
 function check(ok: unknown, error: string): asserts ok {
   if (!ok) throw Error(error);
 }
-function dateOk(value: string) {
+export function dateOk(value: string) {
   return (
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     Number.isFinite(Date.parse(value)) &&
@@ -145,7 +161,11 @@ export function validate(db: Ledger, b: Batch, day: string) {
     check(
       Number.isSafeInteger(l.net) &&
         l.net > 0 &&
-        [0, 1050, 2100, 2700].includes(l.rate),
+        Object.values(vatRates).some((r) => r === l.rate) &&
+        (l.extras ?? []).every((e) =>
+          levies.some((v) => v.code === e.code && v.rate === e.rate),
+        ) &&
+        new Set(l.extras?.map((e) => e.code)).size === (l.extras?.length ?? 0),
       'amount',
     );
     sum += total(l);

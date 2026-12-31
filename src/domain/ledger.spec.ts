@@ -71,3 +71,11 @@ it('handles partial settlement, overpayment and one reversal', () => {
   expect(accounts(db)[0].balance).toBe(121000);
   expect(() => apply(db, { op: 'void', id: 'm', reason: 'test' })).toThrow();
 });
+it('applies each levy to net and rejects duplicate levies', () => {
+  const { db, batch } = example(),
+    l = batch.lines[0];
+  l.extras = [{ code: 'IIBB3', rate: 300 }];
+  expect(tax(l)).toBe(24000);
+  l.extras.push(l.extras[0]);
+  expect(() => apply(db, { op: 'save', batch }, day)).toThrow('amount');
+});
