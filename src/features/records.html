@@ -11,7 +11,7 @@
       </button>
     } @else {
       <button
-        class="primary push"
+        data-new class="primary push"
         (click)="w.open({ type: 'edit', kind: kind || 'sale', single: true })"
       >
         {{ t('Nueva factura', 'New invoice') }}
@@ -228,7 +228,7 @@
         <button
           class="push"
           [disabled]="!marked()"
-          (click)="download(true)"
+          data-export (click)="download(true)"
           [title]="t('Marcá las filas a exportar', 'Select rows first')"
         >
           {{ t('Exportar selección', 'Export selection') }} ({{ marked() }})

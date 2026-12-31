@@ -7,7 +7,8 @@ export type WindowState =
   | { type: 'help' | 'reset' | 'space' | 'theme' };
 @Injectable({ providedIn: 'root' })
 export class Windows {
-  read=new Set<string>();tour=signal(-1);
+  read = new Set<string>();
+  tour = signal(-1);
   notice = signal<{ text: string; batch?: string } | null>(null);
   timer?: number;
   pause() {

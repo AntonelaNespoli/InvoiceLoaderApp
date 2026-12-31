@@ -1,3 +1,4 @@
+import {Tour} from './features/tour';
 import { preference } from './shared/preferences';
 import { Component, inject, effect, Injectable } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -44,7 +45,7 @@ class Catalog {
 const paths = ['home', 'invoices', 'in', 'out', 'contacts', 'help'];
 @Component({
   selector: 'finora-app',
-  imports: [RouterOutlet, TranslocoPipe, Popup],
+  imports: [RouterOutlet, TranslocoPipe, Tour, Popup],
   templateUrl: 'app.html',
 })
 class App {

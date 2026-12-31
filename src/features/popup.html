@@ -4,7 +4,8 @@
   class="win"
   [class.large]="st.type === 'edit'"
   [class.invoice]="st.type === 'detail'"
-  [class.guide]="st.type==='help'" aria-labelledby="caption"
+  [class.guide]="st.type === 'help'"
+  aria-labelledby="caption"
   (cancel)="$event.preventDefault(); requestClose()"
 >
   <div class="title" id="caption">
@@ -30,7 +31,9 @@
   </div>
   <div class="content">
     @switch (st.type) {
- @case ('help'){<fin-guide (close)="close()"/>}
+      @case ('help') {
+        <fin-guide (close)="close()" />
+      }
       @case ('space') {
         <p>
           {{
