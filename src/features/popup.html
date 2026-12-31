@@ -3,6 +3,7 @@
   #dialog
   class="win"
   [class.large]="st.type === 'edit'"
+  [class.invoice]="st.type === 'detail'"
   aria-labelledby="caption"
   (cancel)="$event.preventDefault(); requestClose()"
 >
@@ -159,18 +160,53 @@
         <fin-editor [state]="st" (done)="close()" />
       }
       @case ('detail') {
-        @let a = st.row;
+        @let a = currentRow(st.row.id);
+        @if (st.fromSummary) {
+          <button (click)="close()">
+            ← {{ t('Volver a movimientos', 'Back to transactions') }}
+          </button>
+        }
+        @if (confirmation) {
+          <b role="status" class="sale">{{ confirmation }}</b>
+        }
         <div class="paper stack">
           <b>{{ s.kind(a.kind) }} · {{ a.point }}-{{ a.number }}</b>
-          <small
-            >{{ s.date(a.issued) }} → {{ s.date(a.due) }} ·
-            {{ s.status(a) }}</small
-          >
-          <div>
-            {{ t('Neto', 'Net') }} {{ money(a.net) }} + {{ a.rate / 100 }}% =
-            {{ money(total(a)) }}
+          <div class="row">
+            <b class="chip">{{ s.settlement(a) }}</b>
+            @if (a.balance) {
+              <span [class.error]="a.due < s.day()">{{ s.status(a) }}</span>
+            }
           </div>
-          <b>{{ t('Saldo', 'Balance') }} {{ money(a.balance) }}</b>
+          <small
+            >{{ t('Emisión', 'Issued') }} {{ s.date(a.issued) }} ·
+            {{ t('Vto.', 'Due') }} {{ s.date(a.due) }}</small
+          >
+          <span
+            >{{ t('Neto', 'Net') }} {{ money(a.net) }} · {{ t('IVA', 'VAT') }}
+            {{ a.rate / 100 }}% {{ money(charge(a)) }}
+            @for (e of a.extras; track e.code) {
+              · {{ e.code === 'MUN1' ? t('Municipal', 'Local') : 'IIBB' }}
+              {{ e.rate / 100 }}%
+              {{ money(charge({ net: a.net, rate: e.rate })) }}
+            }
+          </span>
+          <div>
+            Total {{ money(total(a)) }} ·
+            {{
+              a.kind === 'sale'
+                ? t('Cobrado', 'Collected')
+                : t('Pagado', 'Paid')
+            }}
+            {{ money(a.paid) }}
+          </div>
+          <b
+            >{{
+              a.kind === 'sale'
+                ? t('Falta cobrar', 'To collect')
+                : t('Falta pagar', 'To pay')
+            }}
+            {{ money(a.balance) }}</b
+          >
         </div>
         @for (m of s.db().moves; track m.id) {
           @if (m.line === a.id) {
@@ -185,7 +221,8 @@
               }
             </div>
             @if (voidId === m.id) {
-              <label
+              <button (click)="voidId = ''; reason = ''">
+                {{ t('Cancelar', 'Cancel') }}</button><label
                 >{{ t('Motivo', 'Reason') }}<input [(ngModel)]="reason"
               /></label>
               <button
@@ -247,8 +284,8 @@
         }
       }
     }
-    @if (s.error()) {
-      <p role="alert" class="error">{{ s.message(s.error()) }}</p>
-    }
   </div>
+  @if (s.error()) {
+    <p role="alert" class="error">{{ s.message(s.error()) }}</p>
+  }
 </dialog>

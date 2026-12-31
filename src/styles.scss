@@ -818,3 +818,10 @@ html:has(.night) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
   align-items: start;
 }
+#finora95 dialog.invoice {
+  height: min(650px, 92dvh);
+}
+#finora95 dialog > p.error {
+  padding: 10px;
+  background: var(--paper);
+}

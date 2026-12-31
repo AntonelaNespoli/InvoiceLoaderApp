@@ -43,7 +43,8 @@ export class Records {
   host = inject(ElementRef);
   @HostListener('document:pointerdown', ['$event.target'])
   @HostListener('document:focusin', ['$event.target'])
-  outside(el: Element) {
+  outside(el: EventTarget | null) {
+    if (!(el instanceof Node)) return;
     if (!this.host.nativeElement.querySelector('.states')?.contains(el))
       this.expanded = false;
   }

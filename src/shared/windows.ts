@@ -3,7 +3,7 @@ import type { Batch, Contact, Account, Kind } from '../domain/ledger';
 export type WindowState =
   | { type: 'contact'; contact?: Contact }
   | { type: 'edit'; kind: Kind; batch?: Batch; single?: boolean }
-  | { type: 'detail'; row: Account }
+  | { type: 'detail'; row: Account; fromSummary?: boolean }
   | { type: 'help' | 'reset' | 'space' | 'theme' };
 @Injectable({ providedIn: 'root' })
 export class Windows {
