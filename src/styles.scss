@@ -171,8 +171,7 @@
   gap: 10px;
   margin: 14px 0;
 }
-#finora95 .paper,
-#finora95 .metrics button {
+#finora95 .paper {
   background: var(--paper);
   box-shadow: var(--sink);
   padding: 14px;
@@ -184,7 +183,7 @@
 }
 #finora95 .amount {
   font:
-    bold clamp(18px, 3cqw, 29px) "Courier New",
+    bold clamp(18px, 3cqw, 29px) 'Courier New',
     monospace;
   letter-spacing: -1.3px;
   display: block;
@@ -224,7 +223,7 @@
 }
 #finora95 .buddy:before,
 #finora95 .buddy:after {
-  content: "✦  ·";
+  content: '✦  ·';
   color: #fff79c;
   font-size: 24px;
   margin: 10px;
@@ -251,8 +250,9 @@
   padding: 4px;
 }
 #finora95 footer {
-  padding: 4px;
-  gap: 4px;
+  padding: 2px;
+  gap: 0;
+  box-shadow: var(--sink);
 }
 #finora95 footer span {
   box-shadow: var(--sink);
@@ -304,8 +304,7 @@
   #finora95 main {
     padding: 12px 7px;
   }
-  #finora95 .wide,
-  #finora95 nav button:last-child {
+  #finora95 .wide {
     display: none;
   }
   #finora95 .mobile {
@@ -316,7 +315,7 @@
     font-size: 11px;
   }
   #finora95 .metrics {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 5px;
     margin: 10px 0;
   }
@@ -423,7 +422,7 @@ body {
     top: 0;
     z-index: 2;
   }
-  input[type="checkbox"] {
+  input[type='checkbox'] {
     width: 18px;
     height: 18px;
     box-shadow: none;
@@ -522,7 +521,10 @@ body {
       white-space: normal;
     }
     nav {
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
+      button {
+        flex: 1 0 28%;
+      }
     }
     .metrics button:last-child {
       flex-wrap: wrap;
@@ -530,5 +532,135 @@ body {
     .fields {
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     }
+  }
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+html {
+  --face: #d4d4ce;
+  --lo: #777;
+  --hi: white;
+  --ink: #16192b;
+}
+html:has(.night) {
+  --face: #484b60;
+  --lo: #202231;
+  --hi: #9196b1;
+  --ink: white;
+}
+::-webkit-scrollbar {
+  height: 17px;
+  width: 17px;
+}
+::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(var(--face) 0 25%, var(--hi) 0 50%) 0
+    0/4px 4px;
+}
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-button:single-button {
+  background-color: var(--face);
+  box-shadow:
+    inset 1px 1px var(--hi),
+    inset -1px -1px #101225,
+    inset -2px -2px var(--lo);
+  min-height: 22px;
+  min-width: 22px;
+}
+::-webkit-scrollbar-corner {
+  background: var(--face);
+}
+::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 17px;
+  height: 17px;
+  background-size: 8px 8px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+::-webkit-scrollbar-button:vertical:decrement {
+  background-image: conic-gradient(
+    from 135deg at 50% 0,
+    var(--ink) 90deg,
+    transparent 0
+  );
+}
+::-webkit-scrollbar-button:vertical:increment {
+  background-image: conic-gradient(
+    from 315deg at 50% 100%,
+    var(--ink) 90deg,
+    transparent 0
+  );
+}
+::-webkit-scrollbar-button:horizontal:decrement {
+  background-image: conic-gradient(
+    from 45deg at 0 50%,
+    var(--ink) 90deg,
+    transparent 0
+  );
+}
+::-webkit-scrollbar-button:horizontal:increment {
+  background-image: conic-gradient(
+    from 225deg at 100% 50%,
+    var(--ink) 90deg,
+    transparent 0
+  );
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--lo) var(--face);
+  }
+}
+
+#finora95 {
+  .desk {
+    max-width: 1160px;
+  }
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  dialog.large {
+    height: min(840px, 92dvh);
+    width: 790px;
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  dialog .content {
+    overflow: auto;
+    overflow-anchor: none;
+    flex: 1;
+  }
+  dialog .title {
+    flex: none;
+  }
+  .stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .paper,
+  .row > * {
+    min-width: 0;
+  }
+  summary {
+    cursor: pointer;
+  }
+  .chip {
+    padding: 4px 7px;
+    background: var(--tint);
+    font-weight: bold;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .buddy img {
+      animation: greet 3s infinite;
+    }
+  }
+}
+@keyframes greet {
+  50% {
+    transform: translateY(-4px) rotate(4deg);
   }
 }

@@ -19,12 +19,6 @@
         >
           {{ s.dark() ? '☀' : '☾' }}
         </button>
-        <button
-          (click)="navigate('help')"
-          [attr.aria-label]="t('Ayuda', 'Help')"
-        >
-          ?
-        </button>
       </div>
       @if (s.ready()) {
         <nav>
@@ -38,10 +32,12 @@
           }
         </nav>
       }
-      @if (s.error()) {
+      @if (s.error() && !w.current()) {
         <div class="app-error" role="alert">
           {{ s.message(s.error()) }}
-          <button (click)="reload()">{{ t('Recargar', 'Reload') }}</button>
+          @if (!s.ready() || s.error() === 'conflict') {
+            <button (click)="reload()">{{ t('Recargar', 'Reload') }}</button>
+          }
         </div>
       }
       @if (s.ready()) {
@@ -50,8 +46,7 @@
         <main>{{ t('Abriendo Finora…', 'Opening Finora…') }}</main>
       }
       <footer>
-        <span style="flex: 1"
-          >●
+        <span style="flex: 1">
           {{
             s.space() === 'demo'
               ? t('Datos de ejemplo', 'Demo data')
@@ -60,8 +55,8 @@
           personal',
                   'Personal workspace'
                 )
-          }}</span
-        ><span>ARS</span><span class="wide">{{ s.date(s.day()) }}</span>
+          }}</span><span>Finora 2.3</span><span>ARS</span
+        ><span class="wide">{{ s.date(s.day()) }}</span>
       </footer>
     </div>
     @if (s.ready()) {
