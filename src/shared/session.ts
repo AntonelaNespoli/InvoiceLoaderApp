@@ -47,13 +47,31 @@ export class Session {
     });
   kind = (k: Kind) =>
     k === 'sale' ? this.t('Venta', 'Sale') : this.t('Compra', 'Purchase');
+  role = (k: Kind | 'both') =>
+    k === 'both'
+      ? this.t('Ambos', 'Both')
+      : k === 'sale'
+        ? this.t('Cliente', 'Customer')
+        : this.t('Proveedor', 'Supplier');
+  settlement = (a: Account) =>
+    a.kind === 'sale'
+      ? !a.balance
+        ? this.t('Cobrada', 'Collected')
+        : a.paid
+          ? this.t('Cobro parcial', 'Part collected')
+          : this.t('Pendiente de cobro', 'Awaiting collection')
+      : !a.balance
+        ? this.t('Pagada', 'Paid')
+        : a.paid
+          ? this.t('Pago parcial', 'Part paid')
+          : this.t('Pendiente de pago', 'Awaiting payment');
   status = (a: Account) =>
     !a.balance
       ? this.t('Saldada', 'Settled')
       : a.due < this.day()
         ? this.t('Vencida', 'Overdue')
         : a.due === this.day()
-          ? this.t('Hoy', 'Today')
+          ? this.t('Vence hoy', 'Due today')
           : this.date(a.due);
   message = (key: string) =>
     (

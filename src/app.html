@@ -81,6 +81,36 @@
       </div>
     }
   </div>
+  @if (w.notice(); as n) {
+    <div
+      role="status"
+      class="toast"
+      (mouseenter)="w.pause()"
+      (mouseleave)="w.resume()"
+      (focusin)="w.pause()"
+      (focusout)="w.resume()"
+    >
+      <button
+        class="dismiss"
+        (click)="w.notice.set(null)"
+        [attr.aria-label]="t('Cerrar aviso', 'Dismiss')"
+      >
+        ×
+      </button>
+      {{ n.text }}
+      @if (n.batch) {
+        <button
+          class="link"
+          (click)="
+            router.navigate(['/invoices'], { queryParams: { batch: n.batch } });
+            w.notice.set(null)
+          "
+        >
+          {{ t('Ver facturas', 'View invoices') }}
+        </button>
+      }
+    </div>
+  }
   @if (w.current(); as state) {
     <fin-popup [state]="state" />
   }

@@ -7,6 +7,19 @@ export type WindowState =
   | { type: 'help' | 'reset' | 'space' | 'theme' };
 @Injectable({ providedIn: 'root' })
 export class Windows {
+  notice = signal<{ text: string; batch?: string } | null>(null);
+  timer?: number;
+  pause() {
+    window.clearTimeout(this.timer);
+  }
+  resume() {
+    this.pause();
+    this.timer = window.setTimeout(() => this.notice.set(null), 5000);
+  }
+  notify(text: string, batch?: string) {
+    this.notice.set({ text, batch });
+    this.resume();
+  }
   current = signal<WindowState | null>(null);
   open = (state: WindowState) => this.current.set(state);
 }

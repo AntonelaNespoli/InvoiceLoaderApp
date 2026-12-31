@@ -664,3 +664,49 @@ html:has(.night) {
     transform: translateY(-4px) rotate(4deg);
   }
 }
+#finora95 {
+  button.hint {
+    border-radius: 50%;
+    background: #2142a0;
+    color: white;
+    height: 19px;
+    width: 19px;
+    box-shadow: none;
+    padding: 0;
+    cursor: help;
+    &:before {
+      content: 'i';
+      font: bold 14px Georgia;
+    }
+  }
+  [role='tooltip'],
+  .toast {
+    position: fixed;
+    z-index: 20;
+    background: light-dark(#fff9d6, #48412a);
+    color: var(--ink);
+    box-shadow: 3px 3px #0005;
+    border: 1px solid var(--ink);
+    font:
+      14px/1.4 Tahoma,
+      Arial;
+    padding: 12px;
+    width: min(260px, 90vw);
+    text-align: left;
+  }
+  .toast {
+    bottom: 16px;
+    right: 16px;
+    width: min(330px, 90vw);
+    padding-right: 34px;
+    overflow-wrap: anywhere;
+  }
+  .toast .dismiss {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 0;
+    width: 22px;
+    height: 22px;
+  }
+}
