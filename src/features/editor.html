@@ -73,6 +73,25 @@
         <button (click)="template()">
           {{ t('Descargar plantilla', 'Download template') }}
         </button>
+        @if (people().length) {
+          <div class="row">
+            <button [disabled]="reading || s.busy()" (click)="example(true)">
+              {{ t('Probar error', 'Try an error') }}
+            </button>
+            <button [disabled]="reading || s.busy()" (click)="example(false)">
+              {{ t('Ejemplo válido', 'Valid example') }}
+            </button>
+          </div>
+        } @else {
+          <p>
+            {{
+              t(
+                'Para importar, primero necesitás un contacto compatible con la operación.',
+                'Create a compatible contact before importing.'
+              )
+            }}
+          </p>
+        }
         <input
           type="file"
           accept=".csv"

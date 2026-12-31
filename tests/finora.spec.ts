@@ -164,3 +164,19 @@ test('returning to movements preserves the expanded day', async ({
   await p.getByText(/Volver a movimientos/).click();
   await expect(day.locator('.entry').first()).toBeVisible();
 });
+test('CSV examples support retry and preserve a draft on discard', async ({
+  page: p,
+}) => {
+  await p.locator('nav').getByText('Facturas').click();
+  await p.getByText('Nuevo lote').click();
+  await p.getByText('Importar CSV').click();
+  await p.getByText('Probar error').click();
+  await expect(p.locator('dialog p.error').first()).toContainText('neto');
+  await expect(p.getByText('Agregar facturas al lote')).toBeDisabled();
+  await p.getByText('Ejemplo válido').click();
+  await p.getByText('Agregar facturas al lote').click();
+  await expect(p.getByText('Revisar lote')).toBeEnabled();
+  await p.getByText('Probar error').click();
+  await p.getByText('Descartar archivo').click();
+  await expect(p.getByText('Revisar lote')).toBeEnabled();
+});

@@ -349,26 +349,36 @@ export class Editor {
       this.changes.markForCheck();
     }
   }
+  sample(invalid = false) {
+    const people = this.people(),
+      day = this.s.day();
+    const rows = [0, 1].map((i) =>
+      [
+        people[i % people.length]?.id || 'C001',
+        '1',
+        Math.floor(10000000 + Math.random() * 80000000),
+        day,
+        day,
+        invalid && i === 1 ? '' : '100,50',
+        'IVA21|IIBB3',
+      ].join(';'),
+    );
+    return [header, ...rows].join('\n');
+  }
+  example(invalid: boolean) {
+    this.s.error.set('');
+    this.csv = parseCsv(
+      this.sample(invalid),
+      this.s.db(),
+      this.batch,
+      this.s.day(),
+    );
+  }
   template() {
     const a = document.createElement('a');
     a.download = 'finora.csv';
     a.href = URL.createObjectURL(
-      new Blob(
-        [
-          header,
-          String.fromCharCode(10),
-          [
-            this.people()[0]?.id || 'C001',
-            '1',
-            '123',
-            this.s.day(),
-            this.s.day(),
-            '100,50',
-            'IVA21|IIBB3',
-          ].join(';'),
-        ],
-        { type: 'text/csv' },
-      ),
+      new Blob([this.sample()], { type: 'text/csv' }),
     );
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
