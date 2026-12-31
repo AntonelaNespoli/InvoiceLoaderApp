@@ -46,9 +46,9 @@ test('mobile, keyboard and translated dark theme', async ({ page: p }) => {
   await p.getByText('Oscuro').click();
   await p.getByLabel('ES / EN').click();
   await p.getByText('Need help?').click();
-  await expect(p.locator('dialog')).toBeVisible();
+  await expect(p.locator('dialog:open')).toBeVisible();
   await p.keyboard.press('Escape');
-  await expect(p.locator('dialog')).toHaveCount(0);
+  await expect(p.locator('dialog:open')).toHaveCount(0);
   for (const path of [
     'Overview',
     'Invoices',
@@ -74,7 +74,7 @@ test('purchase batch remains a draft until confirmation', async ({
   await p.getByText('Agregar factura', { exact: true }).click();
   await p.getByText('Revisar lote').click();
   await p.getByText('Confirmar', { exact: true }).click();
-  await expect(p.locator('dialog')).toHaveCount(0);
+  await expect(p.locator('dialog:open')).toHaveCount(0);
   await p.locator('nav').getByText('Resumen').click();
   await expect(p.locator('.metrics')).toContainText('220.421,00');
 });
@@ -106,14 +106,14 @@ test('CSV preview and three Excel scopes preserve the exact account sets', async
   await p.getByText('Agregar facturas al lote').click();
   await p.getByText('Revisar lote').click();
   await p.getByText('Confirmar', { exact: true }).click();
-  await expect(p.locator('dialog')).toHaveCount(0);
+  await expect(p.locator('dialog:open')).toHaveCount(0);
   await p.locator('nav').getByText('Por cobrar').click();
   await expect(p.locator('h1')).toHaveText('Por cobrar');
   await p.getByRole('searchbox').fill('C002');
   await expect(p.getByText(/Seleccionar todo/)).toContainText('32');
   for (const i of [1, 2, 3, 4]) await p.getByRole('checkbox').nth(i).check();
   await p.getByText('→', { exact: true }).click();
-  await expect(p.locator('.item').nth(1)).toContainText('00005008');
+  await expect(p.locator('.item').first()).toContainText('00005008');
   await p.getByRole('checkbox').nth(1).check();
   for (const [label, n] of [
     ['Exportar selección', 5],
@@ -131,4 +131,36 @@ test('CSV preview and three Excel scopes preserve the exact account sets', async
     expect(sheet.getCell('G2').value).toBe(121);
     if (n === 5) expect(sheet.getCell('C6').value).toBe('00001-00005008');
   }
+});
+test('Tique keeps the current step visible on a phone', async ({ page: p }) => {
+  await p.setViewportSize({ width: 360, height: 740 });
+  await p.locator('nav').getByText('Ayuda').click();
+  const guide = p.locator('fin-guide'),
+    questions = guide.locator('section button:first-child');
+  await questions.first().click();
+  await questions.nth(1).click();
+  await expect(guide.locator('.questions .talk')).toHaveCount(1);
+  await guide.getByText('Mostrame cómo funciona').click();
+  for (let i = 0; i < 6; i++) {
+    const tour = p.locator('.tour');
+    await expect(tour).toContainText(i + 1 + ' / 6');
+    await expect(p.locator('.spotlight')).toBeInViewport();
+    const r = (await p.locator('.spotlight').boundingBox())!;
+    expect(r.y + r.height).toBeLessThanOrEqual((await tour.boundingBox())!.y);
+    await tour.locator('.primary').click();
+  }
+  await expect(p.locator('.tour')).toHaveCount(0);
+});
+test('returning to movements preserves the expanded day', async ({
+  page: p,
+}) => {
+  await p.getByText(/Ver movimientos/).click();
+  const day = p
+    .locator('fin-activity details')
+    .filter({ has: p.locator('.entry:nth-of-type(2)') })
+    .first();
+  await day.locator('summary').click();
+  await day.getByText('Ver factura').first().click();
+  await p.getByText(/Volver a movimientos/).click();
+  await expect(day.locator('.entry').first()).toBeVisible();
 });
