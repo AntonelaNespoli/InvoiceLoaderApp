@@ -710,3 +710,22 @@ html:has(.night) {
     height: 22px;
   }
 }
+#finora95 {
+  .preview {
+    max-height: 26dvh;
+    overflow: auto;
+  }
+  .entry {
+    padding: 5px 0;
+    border-bottom: 1px solid var(--face);
+  }
+  input[type='checkbox'] {
+    vertical-align: middle;
+  }
+  label:has(.error:not(:empty)) input {
+    outline: 2px solid var(--red);
+  }
+  dialog:has(fin-editor) .content {
+    padding-bottom: 24px;
+  }
+}

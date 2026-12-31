@@ -2,223 +2,429 @@
   @if (!review) {
     <div class="row tools">
       <label
-        >{{ t("Operación", "Type")
+        >{{ t('Operación', 'Type')
         }}<select
           [(ngModel)]="batch.kind"
-          [disabled]="!!batch.lines.length || !!csv"
+          [disabled]="
+            !!batch.lines.length ||
+            !!csv ||
+            reading ||
+            !!state().batch?.lines?.length
+          "
           (ngModelChange)="choose()"
         >
-          <option value="sale">{{ s.kind("sale") }}</option>
-          <option value="purchase">{{ s.kind("purchase") }}</option>
+          <option value="sale">
+            {{ t('Venta a cliente', 'Sale to client') }}
+          </option>
+          <option value="purchase">
+            {{ t('Compra a proveedor', 'Supplier purchase') }}
+          </option>
         </select></label
       >
       @if (!state().single) {
         <label
-          >{{ t("Nombre del lote", "Batch name")
+          >{{ t('Nombre del lote', 'Batch name')
           }}<input [(ngModel)]="batch.title" maxlength="50"
         /></label>
       }
     </div>
-    @if (!csv) {
+    <p>
+      {{
+        batch.kind === 'sale'
+          ? t(
+              'Emitiste la factura y tenés que cobrarla.',
+              'You issued this invoice and will collect it.'
+            )
+          : t(
+              'Recibiste la factura y tenés que pagarla.',
+              'You received this invoice and will pay it.'
+            )
+      }}
+    </p>
+    @if (!state().single) {
+      <div class="row">
+        <button
+          [class.on]="!importing"
+          [disabled]="!!csv || reading"
+          (click)="importing = false; s.error.set('')"
+        >
+          {{ t('Carga manual', 'Manual entry') }}
+        </button>
+        <button
+          [class.on]="importing"
+          [disabled]="!!editId || dirty || !!remove || creating"
+          (click)="importing = true; s.error.set('')"
+        >
+          {{ t('Importar CSV', 'Import CSV') }}
+        </button>
+      </div>
+    }
+    @if (importing) {
+      <div class="paper stack">
+        <b>{{ t('Columnas obligatorias', 'Required columns') }}</b>
+        <code>codigo;punto;numero;emision;vencimiento;neto;impuestos</code>
+        <small>{{
+          t(
+            'Fechas AAAA-MM-DD, decimales con coma. La operación se hereda del lote.',
+            'Dates YYYY-MM-DD, decimal comma. Type is inherited from the batch.'
+          )
+        }}</small>
+        <small>IVA0 / IVA105 / IVA21 / IVA27 · IVA21|IIBB3|MUN1</small>
+        <button (click)="template()">
+          {{ t('Descargar plantilla', 'Download template') }}
+        </button>
+        <input
+          type="file"
+          accept=".csv"
+          aria-label="CSV"
+          [disabled]="reading || s.busy()"
+          (change)="read($any($event.target))"
+        />
+        @if (csv) {
+          @if (csv.problems.length) {
+            <b role="alert" class="error">{{
+              t('Error de importación', 'Import error')
+            }}</b>
+          }
+          <b
+            >{{ csv.valid }} / {{ csv.count }} {{ t('válidas', 'valid') }} ·
+            {{ money(sum(csv.lines)) }}</b
+          >
+          <div class="preview">
+            @for (p of csv.problems; track $index) {
+              <p class="error">
+                {{ t('Fila', 'Row') }} {{ p.row }} · {{ p.field }} —
+                {{ s.message(p.code) }}
+              </p>
+            }
+            @for (l of csv.lines; track l.id) {
+              <p>
+                {{ l.name }} · {{ l.point }}-{{ l.number }} ·
+                {{ s.date(l.issued) }} · {{ t('Vto.', 'Due') }}
+                {{ s.date(l.due) }} · {{ money(l.net) }} + {{ money(tax(l)) }} =
+                {{ money(total(l)) }}
+              </p>
+            }
+          </div>
+          <div class="row">
+            <button (click)="csv = undefined">
+              {{ t('Descartar archivo', 'Discard file') }}
+            </button>
+            <button
+              class="primary push"
+              [disabled]="!!csv.problems.length || s.busy() || reading"
+              (click)="save(batch.lines.concat(csv.lines))"
+            >
+              {{ t('Agregar facturas al lote', 'Add invoices to batch') }}
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
       @if (creating) {
-        <div class="paper stack">
+        <div class="row tools">
           <label
-            >{{ t("Nombre del contacto", "Contact name")
+            >{{ t('Nombre del contacto', 'Contact name')
             }}<input [(ngModel)]="contactName" maxlength="64"
           /></label>
           <button
             [disabled]="!contactName.trim() || s.busy()"
             (click)="createContact()"
           >
-            {{ t("Guardar contacto", "Save contact") }}
+            {{ t('Guardar contacto', 'Save contact') }}
           </button>
           <button (click)="contactName = ''; creating = false">
-            {{ t("Cancelar", "Cancel") }}
+            {{ t('Cancelar', 'Cancel') }}
           </button>
         </div>
-      } @else {
-        <button (click)="creating = true">
-          + {{ t("Crear contacto", "Create contact") }}
-        </button>
       }
-      <form class="stack" [formGroup]="form" (ngSubmit)="add()">
-        <label
-          >{{ t("Contacto", "Contact")
-          }}<select formControlName="contact">
-            @for (c of people(); track c.id) {
-              <option [value]="c.id">{{ c.name }} · {{ c.id }}</option>
-            }
-          </select></label
-        >
+      @if (quickId) {
+        <div class="talk" role="status">
+          {{
+            t(
+              'Contacto creado. Podés completar su ficha desde Contactos.',
+              'Contact created. Finish its profile in Contacts.'
+            )
+          }}
+          <button (click)="completing = !completing">
+            {{ t('Completar datos', 'Complete profile') }}
+          </button>
+          @if (completing) {
+            <div class="row">
+              <label>Email<input type="email" [(ngModel)]="email" /></label
+              ><label
+                >{{ t('Teléfono', 'Phone')
+                }}<input type="tel" [(ngModel)]="phone" /></label
+              ><button (click)="complete()">{{ t('Guardar', 'Save') }}</button>
+            </div>
+          }
+        </div>
+      }
+      <form
+        class="stack"
+        [formGroup]="form"
+        (ngSubmit)="add()"
+        (input)="fields = {}"
+      >
+        <div class="row tools">
+          <label
+            >{{ s.role(batch.kind)
+            }}<select formControlName="contact">
+              <option value="">
+                {{ t('Elegí un contacto', 'Select contact') }}
+              </option>
+              @for (c of people(); track c.id) {
+                <option [value]="c.id">
+                  {{ c.name }} · {{ c.id }} · {{ s.role(c.role) }}
+                </option>
+              }
+            </select>
+            <span class="error">{{ fields['contact'] }}</span></label
+          >
+          <button type="button" [disabled]="creating" (click)="creating = true">
+            + {{ t('Crear contacto', 'New contact') }}
+          </button>
+        </div>
         <div class="fields">
           <label
-            >{{ t("Punto de venta", "Branch")
-            }}<input formControlName="point" maxlength="5" inputmode="numeric"
-          /></label>
+            >{{ t('Punto de venta', 'Branch') }}
+            <fin-hint
+              [text]="
+                batch.kind === 'sale'
+                  ? t(
+                      'Tu punto de emisión, hasta 5 dígitos.',
+                      'Your issuing branch, up to 5 digits.'
+                    )
+                  : t(
+                      'Punto del proveedor, hasta 5 dígitos.',
+                      'Supplier branch, up to 5 digits.'
+                    )
+              "
+            /><input
+              formControlName="point"
+              maxlength="5"
+              inputmode="numeric"
+              (input)="digits($any($event.target), 'point')"
+            /><span class="error">{{ fields['point'] }}</span></label
+          >
           <label
-            >{{ t("Número", "Number")
-            }}<input formControlName="number" maxlength="8" inputmode="numeric"
-          /></label>
+            >{{ t('Número', 'Number') }}
+            <fin-hint
+              [text]="
+                t(
+                  'Número del comprobante, de 1 a 8 dígitos.',
+                  'Invoice number, 1–8 digits.'
+                )
+              "
+            /><input
+              formControlName="number"
+              maxlength="8"
+              inputmode="numeric"
+              (input)="digits($any($event.target), 'number')"
+            /><span class="error">{{ fields['number'] }}</span></label
+          >
           <label
-            >{{ t("Emisión", "Issued")
-            }}<input formControlName="issued" type="date" [max]="s.day()"
-          /></label>
+            >{{ t('Emisión', 'Issued') }}
+            <fin-hint
+              [text]="
+                t(
+                  'Fecha en que se emitió la factura.',
+                  'Date the invoice was issued.'
+                )
+              "
+            /><input
+              formControlName="issued"
+              type="date"
+              [max]="s.day()"
+            /><span class="error">{{ fields['issued'] }}</span></label
+          >
           <label
-            >{{ t("Vencimiento", "Due")
-            }}<input
+            >{{ t('Vencimiento', 'Due') }}
+            <fin-hint
+              [text]="
+                batch.kind === 'sale'
+                  ? t('Fecha límite de cobro.', 'Collection deadline.')
+                  : t('Fecha límite de pago.', 'Payment deadline.')
+              "
+            /><input
               formControlName="due"
               type="date"
               [min]="form.controls.issued.value"
-          /></label>
+            /><span class="error">{{ fields['due'] }}</span></label
+          >
           <label
-            >{{ t("Neto", "Net") }} (ARS)<input
+            >{{ t('Neto', 'Net') }} (ARS)
+            <fin-hint
+              [text]="t('Importe antes de impuestos.', 'Amount before taxes.')"
+            /><input
               formControlName="net"
               inputmode="decimal"
               [placeholder]="t('1.234,50', '1,234.50')"
-          /></label>
+            /><span class="error">{{ fields['net'] }}</span></label
+          >
           <label
-            >{{ t("Impuesto", "Tax")
+            >{{ t('Impuesto', 'Tax')
             }}<select formControlName="rate">
-              @for (r of [0, 1050, 2100, 2700]; track r) {
-                <option [ngValue]="r">{{ r / 100 }}%</option>
+              @for (r of rates; track r) {
+                <option [ngValue]="r">
+                  {{ t('IVA', 'VAT') }} {{ r / 100 }}%
+                </option>
               }
             </select></label
           >
         </div>
         <div class="row">
-          <b aria-live="polite">Total {{ money(preview()) }}</b>
+          {{ t('Percepciones de ejemplo', 'Demo levies') }}
+          @for (e of levies; track e.code) {
+            <label
+              ><input
+                type="checkbox"
+                [checked]="checked(e)"
+                (change)="toggle(e)"
+              />
+              {{ name(e) }}
+              @if (checked(e)) {
+                · {{ money(charge({ net: net(), rate: e.rate })) }}
+              }
+            </label>
+          }
+        </div>
+        <div class="row">
+          <b aria-live="polite">{{ modeName() }} {{ money(preview()) }}</b>
           <button type="button" class="push" (click)="clear()">
-            {{ t("Limpiar", "Clear") }}
+            {{ editId ? t('Cancelar', 'Cancel') : t('Limpiar', 'Clear') }}
           </button>
           <button
             class="primary"
-            [disabled]="s.busy() || !people().length || creating"
+            [disabled]="s.busy() || !people().length || creating || !!remove"
           >
             {{
               state().single
-                ? t("Revisar", "Review")
+                ? t('Revisar', 'Review')
                 : editId
-                  ? t("Guardar", "Save")
-                  : t("Agregar", "Add")
+                  ? t('Guardar cambios', 'Save changes')
+                  : t('Agregar factura', 'Add invoice')
             }}
           </button>
         </div>
       </form>
     }
-    @if (!state().single) {
-      @if (!csv) {
-        <details>
-          <summary>{{ t("Importar CSV", "Import CSV") }}</summary>
-          <button (click)="template()">
-            {{ t("Plantilla", "Template") }}</button><input
-            type="file"
-            accept=".csv"
-            aria-label="CSV"
-            (change)="read($any($event.target))"
-          />
-        </details>
-      } @else {
-        <div class="paper" style="max-height: 210px; overflow: auto">
-          @for (p of csv.problems; track $index) {
-            <p class="error">{{ p.row }} · {{ s.message(p.code) }}</p>
-          }
-          @for (l of csv.lines; track l.id) {
-            <p>
-              {{ l.name }} · {{ l.point }}-{{ l.number }} · {{ money(l.net) }} +
-              {{ money(tax(l)) }} = {{ money(total(l)) }}
-            </p>
-          }
-        </div>
-        <b>{{ csv.lines.length }} · {{ money(sum(csv.lines)) }}</b>
-        <button
-          [disabled]="!!csv.problems.length || s.busy()"
-          (click)="save(batch.lines.concat(csv.lines))"
-        >
-          {{ t("Importar al borrador", "Import into draft") }}
-        </button>
-        <button (click)="csv = undefined">{{ t("Cancelar", "Cancel") }}</button>
-      }
-    }
+  }
+  @if (!batch.lines.length && !state().single) {
+    <p class="paper">
+      {{
+        t(
+          'Todavía no hay facturas en este lote. Para revisarlo, podés cargar una factura o importar un CSV.',
+          'This batch is empty. Enter an invoice or import a CSV to review it.'
+        )
+      }}
+    </p>
   }
   @if (batch.lines.length && (!state().single || review)) {
-    <h2>{{ batch.title }} · {{ s.kind(batch.kind) }}</h2>
-    <div style="max-height: 220px; overflow: auto" class="paper">
+    <h2>
+      {{ batch.title }} · {{ s.kind(batch.kind) }} ({{ batch.lines.length }})
+    </h2>
+    <div class="preview paper">
       @for (l of batch.lines; track l.id) {
-        <div class="row">
+        <div class="row entry">
           {{ l.name }} · {{ l.point }}-{{ l.number }} · {{ money(total(l)) }}
-          <small [class.error]="l.due < s.day()">{{ s.date(l.due) }}</small>
-          @if (!review) {
-            <button class="push" (click)="edit(l)">
-              {{ t("Editar", "Edit") }}</button><button (click)="remove = l.id">
-              {{ t("Quitar", "Remove") }}
+          <small [class.error]="l.due < s.day()"
+            >{{ t('Vto.', 'Due') }} {{ s.date(l.due) }}</small
+          >
+          @if (review) {
+            <small
+              >{{ t('Emisión', 'Issued') }} {{ s.date(l.issued) }} ·
+              {{ t('Neto', 'Net') }} {{ money(l.net) }} · {{ t('IVA', 'VAT') }}
+              {{ l.rate / 100 }}% {{ money(charge(l)) }}
+              @for (e of l.extras; track e.code) {
+                · {{ name(e) }}
+                {{ money(charge({ net: l.net, rate: e.rate })) }}
+              }
+            </small>
+          } @else if (remove === l.id) {
+            <button class="push" (click)="remove = ''">
+              {{ t('Cancelar', 'Cancel') }}
             </button>
-            @if (remove === l.id) {
-              <button
-                (click)="
-                  save(
-                    batch.lines
-                      .slice(0, $index)
-                      .concat(batch.lines.slice($index + 1))
-                  )
-                "
-              >
-                {{ t("Confirmar", "Confirm") }}</button><button
-                (click)="remove = ''"
-              >
-                {{ t("Cancelar", "Cancel") }}
-              </button>
-            }
+            <button
+              [disabled]="s.busy()"
+              (click)="
+                save(
+                  batch.lines
+                    .slice(0, $index)
+                    .concat(batch.lines.slice($index + 1))
+                )
+              "
+            >
+              {{ t('Confirmar eliminación', 'Confirm removal') }}
+            </button>
+          } @else {
+            <button
+              class="push"
+              [disabled]="!!remove || !!editId || dirty || reading || s.busy()"
+              (click)="edit(l)"
+            >
+              {{ t('Editar', 'Edit') }}
+            </button>
+            <button
+              [disabled]="!!remove || !!editId || dirty || reading || s.busy()"
+              (click)="remove = l.id"
+            >
+              {{ t('Eliminar', 'Remove') }}
+            </button>
           }
         </div>
       }
     </div>
-    @for (g of totals(); track g.rate) {
-      <small
-        >{{ g.n }} × {{ g.rate / 100 }}% · {{ money(g.net) }} +
-        {{ money(g.total - g.net) }} = {{ money(g.total) }}</small
-      >
-    }
-    <b
-      >{{ batch.lines.length }} ·
-      {{
-        batch.kind === "sale"
-          ? t(
-              "Por
-    cobrar",
-              "Receivables"
-            )
-          : t("Por pagar", "Payables")
-      }}
-      {{ money(sum(batch.lines)) }}</b
-    >
-    @if (review) {
-      <button (click)="review = false">{{ t("Volver", "Back") }}</button><button
-        class="primary"
-        [disabled]="s.busy()"
-        (click)="save(batch.lines, true)"
-      >
-        {{ t("Confirmar", "Confirm") }}
-      </button>
-    } @else {
-      <button
-        class="primary"
-        [disabled]="dirty || !!editId || creating"
-        (click)="review = true"
-      >
-        {{ t("Revisar lote", "Review batch") }}
-      </button>
-    }
+    <b>{{ modeName() }} {{ money(sum(batch.lines)) }}</b>
+    <div class="row">
+      @if (review) {
+        <button (click)="review = false">
+          {{ t('Volver', 'Back') }}</button><button
+          class="primary push"
+          [disabled]="s.busy()"
+          (click)="save(batch.lines, true)"
+        >
+          {{ t('Confirmar', 'Confirm') }}
+        </button>
+      } @else {
+        <button
+          [disabled]="
+            dirty || !!editId || creating || !!remove || reading || s.busy()
+          "
+          (click)="finishDraft()"
+        >
+          {{ t('Guardar borrador', 'Save draft') }}
+        </button>
+        <button
+          class="primary push"
+          [disabled]="
+            dirty || !!editId || creating || !!remove || reading || s.busy()
+          "
+          (click)="review = true"
+        >
+          {{ t('Revisar lote', 'Review batch') }}
+        </button>
+      }
+    </div>
   }
-  @if (!review && !state().single && (state().batch || batch.lines.length)) {
-    @if (remove === "all") {
+  @if (
+    !review &&
+    !state().single &&
+    (state().batch || batch.lines.length) &&
+    !editId &&
+    !dirty &&
+    !reading
+  ) {
+    @if (remove === 'all') {
       <button (click)="discard()">
-        {{ t("Confirmar descarte", "Confirm discard") }} ({{
-          batch.lines.length
-        }})</button
-      ><button (click)="remove = ''">{{ t("Cancelar", "Cancel") }}</button>
-    } @else {
+        {{ t('Confirmar descarte', 'Confirm discard') }}</button><button
+        (click)="remove = ''"
+      >
+        {{ t('Cancelar', 'Cancel') }}
+      </button>
+    } @else if (!remove) {
       <button (click)="remove = 'all'">
-        {{ t("Descartar borrador", "Discard draft") }}
+        {{ t('Descartar borrador', 'Discard draft') }}
       </button>
     }
   }
