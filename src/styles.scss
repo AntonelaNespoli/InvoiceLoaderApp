@@ -176,7 +176,7 @@
   box-shadow: var(--sink);
   padding: 14px;
 }
-#finora95 .metrics button {
+#finora95 .metrics article > button {
   display: block;
   text-align: left;
   overflow-wrap: anywhere;
@@ -319,11 +319,11 @@
     gap: 5px;
     margin: 10px 0;
   }
-  #finora95 .metrics button {
+  #finora95 .metrics article > button {
     padding: 10px;
     font-size: 12px;
   }
-  #finora95 .metrics button:last-child {
+  #finora95 .metrics article > button:last-child {
     grid-column: span 2;
     display: flex;
     align-items: center;
@@ -526,7 +526,7 @@ body {
         flex: 1 0 28%;
       }
     }
-    .metrics button:last-child {
+    .metrics article > button:last-child {
       flex-wrap: wrap;
     }
     .fields {
@@ -666,6 +666,12 @@ html:has(.night) {
 }
 #finora95 {
   button.hint {
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    &:focus-visible {
+      outline-offset: 2px;
+    }
     border-radius: 50%;
     background: #2142a0;
     color: white;
@@ -832,7 +838,7 @@ html:has(.night) {
     align-items: start;
     gap: 6px;
   }
-  .metrics article button:not(:active) {
+  .metrics article > button:not(:active) {
     background: var(--face);
     box-shadow: var(--edge);
     margin-top: auto;
@@ -909,4 +915,8 @@ html:has(.night) {
 #finora95 .spotlight {
   outline: 3px dashed #f68a00;
   outline-offset: -3px;
+}
+#finora95 #invoice-contact + button,
+#finora95 #levies-label + .row {
+  margin-top: 4px;
 }

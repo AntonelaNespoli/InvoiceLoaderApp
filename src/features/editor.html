@@ -185,10 +185,10 @@
         (ngSubmit)="add()"
         (input)="fields = {}"
       >
-        <div class="row tools">
-          <label
-            >{{ s.role(batch.kind)
-            }}<select formControlName="contact">
+        <div>
+          <label for="invoice-contact">{{ s.role(batch.kind) }}</label>
+          <div class="row tools">
+            <select id="invoice-contact" formControlName="contact">
               <option value="">
                 {{ t('Elegí un contacto', 'Select contact') }}
               </option>
@@ -198,11 +198,15 @@
                 </option>
               }
             </select>
-            <span class="error">{{ fields['contact'] }}</span></label
-          >
-          <button type="button" [disabled]="creating" (click)="creating = true">
-            + {{ t('Crear contacto', 'New contact') }}
-          </button>
+            <button
+              type="button"
+              [disabled]="creating"
+              (click)="creating = true"
+            >
+              + {{ t('Crear contacto', 'New contact') }}
+            </button>
+          </div>
+          <span class="error">{{ fields['contact'] }}</span>
         </div>
         <div class="fields">
           <label
@@ -292,21 +296,25 @@
             </select></label
           >
         </div>
-        <div class="row">
-          {{ t('Percepciones de ejemplo', 'Demo levies') }}
-          @for (e of levies; track e.code) {
-            <label
-              ><input
-                type="checkbox"
-                [checked]="checked(e)"
-                (change)="toggle(e)"
-              />
-              {{ name(e) }}
-              @if (checked(e)) {
-                · {{ money(charge({ net: net(), rate: e.rate })) }}
-              }
-            </label>
-          }
+        <div role="group" aria-labelledby="levies-label">
+          <div id="levies-label">
+            {{ t('Percepciones de ejemplo', 'Demo levies') }}
+          </div>
+          <div class="row">
+            @for (e of levies; track e.code) {
+              <label
+                ><input
+                  type="checkbox"
+                  [checked]="checked(e)"
+                  (change)="toggle(e)"
+                />
+                {{ name(e) }}
+                @if (checked(e)) {
+                  · {{ money(charge({ net: net(), rate: e.rate })) }}
+                }
+              </label>
+            }
+          </div>
         </div>
         <div class="row">
           <b aria-live="polite">{{ modeName() }} {{ money(preview()) }}</b>
